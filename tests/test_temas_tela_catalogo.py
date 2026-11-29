@@ -143,3 +143,17 @@ def test_impressos_incluem_o_rodape():
     assert "d.ato2_generica" in parecer
     assert 'include "relatorios/_rodape_generica.html"' in pontual
     assert "d.temas_generica" in pontual
+
+
+def test_subtitulo_07_no_catalogo_sem_vocabulario_interno():
+    """O subtítulo da seção 07 com o catálogo ligado vai ao cliente: sem "inteligência
+    artificial" e sem "catálogo de rupturas", que é nome nosso (29/11)."""
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parents[1] / "templates" / "relatorios"
+    pontual = (raiz / "diagnostico_pontual.html").read_text(encoding="utf-8")
+    ramo = pontual.split("{% if d.temas_generica %}", 1)[1].split("{% else %}", 1)[0]
+    texto = " ".join(ramo.split())
+    assert "lista fixa de assuntos, a mesma para qualquer empresa" in texto
+    assert "inteligência artificial" not in texto.lower()
+    assert "catálogo de rupturas" not in texto.lower()
