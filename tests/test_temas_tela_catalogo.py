@@ -157,3 +157,8 @@ def test_subtitulo_07_no_catalogo_sem_vocabulario_interno():
     assert "lista fixa de assuntos, a mesma para qualquer empresa" in texto
     assert "inteligência artificial" not in texto.lower()
     assert "catálogo de rupturas" not in texto.lower()
+
+    sem_catalogo = pontual.split("{% if d.temas_generica %}", 1)[1].split("{% else %}", 1)[1]
+    sem_catalogo = " ".join(sem_catalogo.split("{% endif %}", 1)[0].split())
+    assert "Padrões recorrentes nos comentários coletados, agrupados por tipo." in sem_catalogo
+    assert "inteligência artificial" not in sem_catalogo.lower()
