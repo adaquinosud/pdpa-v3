@@ -138,8 +138,9 @@ def _aplicar_filtros_listagem(q, empresa_id: int, s):
     # tipo já aplicados → lista os não-cobertos daquele bucket. Régua live.
     if request.args.get("sem_tema") in ("1", "true", "True"):
         from src.models.temas import VerbatimTema as _VT
+        from src.temas.vinculos import vinculo_vivo
 
-        com_tema = s.query(_VT.verbatim_id).distinct()
+        com_tema = s.query(_VT.verbatim_id).filter(vinculo_vivo()).distinct()
         q = q.filter(Verbatim.tem_texto.is_(True), ~Verbatim.id.in_(com_tema))
 
     tipos = [t for t in request.args.getlist("tipo") if t]

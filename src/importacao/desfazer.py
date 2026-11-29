@@ -30,6 +30,7 @@ from src.models.pessoa import Pessoa
 from src.models.respondente import Respondente
 from src.models.temas import VerbatimTema
 from src.models.verbatim import Verbatim
+from src.temas.vinculos import vinculo_vivo
 
 
 def resumo_lote(session, lote_id: int) -> Optional[Dict[str, Any]]:
@@ -54,7 +55,7 @@ def resumo_lote(session, lote_id: int) -> Optional[Dict[str, Any]]:
         base = (
             session.query(func.count(func.distinct(VerbatimTema.tema_id)))
             .join(Verbatim, Verbatim.id == VerbatimTema.verbatim_id)
-            .filter(Verbatim.import_lote_id == lote.id)
+            .filter(Verbatim.import_lote_id == lote.id, vinculo_vivo())
         )
         out["temas_afetados"] = base.scalar() or 0
         if lote.tipo == "respostas":

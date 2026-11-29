@@ -1834,6 +1834,7 @@ def _labels_no_agrupamento(s, empresa_id, agrupamento_id):
         .filter(
             Tema.empresa_id == empresa_id,
             VerbatimTema.bucket_chave.like(f"{agrupamento_id}:%"),
+            Tema.ativo.is_(True),  # vinculo_vivo(): a junção com Tema já está aqui
         )
         .distinct()
         .all()

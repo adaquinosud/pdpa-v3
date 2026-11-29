@@ -265,6 +265,7 @@ def _recencia_e_exemplos(s, empresa_id: int, tema_id: int) -> tuple:
 
     from src.models.temas import VerbatimTema
     from src.models.verbatim import Verbatim
+    from src.temas.vinculos import vinculo_vivo
 
     ultima = (
         s.query(func.max(Verbatim.data_coleta)).filter(Verbatim.empresa_id == empresa_id).scalar()
@@ -272,7 +273,7 @@ def _recencia_e_exemplos(s, empresa_id: int, tema_id: int) -> tuple:
     rows = (
         s.query(Verbatim.data_criacao_original, Verbatim.texto, Verbatim.tipo)
         .join(VerbatimTema, VerbatimTema.verbatim_id == Verbatim.id)
-        .filter(VerbatimTema.tema_id == tema_id, Verbatim.tem_texto.is_(True))
+        .filter(VerbatimTema.tema_id == tema_id, Verbatim.tem_texto.is_(True), vinculo_vivo())
         .all()
     )
     rec = {"recentes_30d": 0, "entre_30_90d": 0, "mais_90d": 0}
@@ -326,6 +327,7 @@ def montar_payload_tema(s, empresa_id: int, anomalia: Dict[str, Any]) -> Dict[st
     from src.models.temas import Tema, VerbatimTema
     from src.models.verbatim import Verbatim
     from src.temas.cobertura import temas_volume_live_subq
+    from src.temas.vinculos import vinculo_vivo
 
     emp = s.get(Empresa, empresa_id)
     setor = emp.setor if emp else None
@@ -365,6 +367,7 @@ def montar_payload_tema(s, empresa_id: int, anomalia: Dict[str, Any]) -> Dict[st
                 .filter(
                     VerbatimTema.tema_id == tema_id,
                     Verbatim.data_criacao_original.isnot(None),
+                    vinculo_vivo(),
                 )
                 .group_by(mes_col)
                 .order_by(mes_col)

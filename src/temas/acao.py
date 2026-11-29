@@ -153,6 +153,7 @@ def _contexto_labels(
             .filter(
                 Tema.empresa_id == empresa_id,
                 Tema.nome.in_(labels),
+                Tema.ativo.is_(True),  # vinculo_vivo(): a junção com Tema já está aqui
                 VerbatimTema.bucket_chave.isnot(None),
             )
         )

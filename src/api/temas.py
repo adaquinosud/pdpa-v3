@@ -443,7 +443,9 @@ def reprocessar_temas_empresa(empresa_id: int):
         if tipo_arg:
             q = q.filter(Verbatim.tipo == tipo_arg)
         if apenas_novos:
-            sub_ids = s.query(VerbatimTema.verbatim_id).distinct()
+            from src.temas.vinculos import vinculo_vivo
+
+            sub_ids = s.query(VerbatimTema.verbatim_id).filter(vinculo_vivo()).distinct()
             q = q.filter(~Verbatim.id.in_(sub_ids))
         total_elegivel = q.count()
 

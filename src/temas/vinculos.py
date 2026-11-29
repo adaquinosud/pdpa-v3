@@ -9,6 +9,10 @@ cruzamento que não existe). Aqui o vínculo é reescrito com a classificação 
 - na reclassificação manual, para o verbatim reclassificado;
 - uma vez, à mão, para o histórico de uma empresa (comando ``temas-sincronizar-vinculos``).
 Atualiza a linha; não apaga nada. $0 (só banco).
+
+``vinculo_vivo()`` é a regra única de leitura: vínculo que conta é o que aponta para tema ATIVO.
+Tema inativado (virada para o catálogo, fusão, limpeza) não é apagado, e os vínculos dele ficam
+no banco; quem lê ``VerbatimTema`` filtra por esta condição.
 """
 
 from __future__ import annotations
@@ -22,6 +26,16 @@ def _chave(ag_id: Optional[int], subpilar: Optional[str], tipo: Optional[str]) -
     if subpilar is None or tipo is None:
         return None
     return f"{ag_id if ag_id is not None else 'NULL'}:{subpilar}:{tipo}"
+
+
+def vinculo_vivo():
+    """Condição para ``filter``: o vínculo aponta para um tema ativo. Serve em qualquer consulta
+    que tenha ``VerbatimTema`` (com ou sem junção de ``Tema``)."""
+    from sqlalchemy import select
+
+    from src.models.temas import Tema, VerbatimTema
+
+    return VerbatimTema.tema_id.in_(select(Tema.id).where(Tema.ativo.is_(True)))
 
 
 def ids_sem_classificacao(empresa_id: int) -> List[int]:

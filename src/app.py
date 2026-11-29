@@ -459,7 +459,9 @@ def _register_cli_commands(app: Flask) -> None:
             if tipo_arg:
                 q = q.filter(Verbatim.tipo == tipo_arg)
             if apenas_novos:
-                sub_ids = session.query(VerbatimTema.verbatim_id).distinct()
+                from src.temas.vinculos import vinculo_vivo
+
+                sub_ids = session.query(VerbatimTema.verbatim_id).filter(vinculo_vivo()).distinct()
                 q = q.filter(~Verbatim.id.in_(sub_ids))
             total = q.count()
             click.echo(f"[temas-extrair] {total} verbatins elegíveis")
