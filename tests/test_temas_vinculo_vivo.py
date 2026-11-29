@@ -1,7 +1,12 @@
 """Vínculo vivo (29/11/2026): tema inativado na virada para o catálogo fica no banco com os
 vínculos dele. Quem lê ``VerbatimTema`` conta só o vínculo de tema ATIVO (``vinculo_vivo``).
 Cada teste tem um tema antigo inativo com mais vínculos que o do catálogo: sem o filtro, o
-antigo aparece."""
+antigo aparece.
+
+SEM TESTE PRÓPRIO (entraram no mesmo PR por serem a mesma condição): ``_labels_no_agrupamento``
+(src/ui/__init__.py, bloco de transversais), ``_contexto_labels`` (src/temas/acao.py) e o
+``apenas_novos`` da reextração (src/app.py ``temas-extrair`` e src/api/temas.py). Quem mexer ali
+escreve o teste antes."""
 
 from __future__ import annotations
 
