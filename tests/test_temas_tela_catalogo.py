@@ -162,3 +162,21 @@ def test_subtitulo_07_no_catalogo_sem_vocabulario_interno():
     sem_catalogo = " ".join(sem_catalogo.split("{% endif %}", 1)[0].split())
     assert "Padrões recorrentes nos comentários coletados, agrupados por tipo." in sem_catalogo
     assert "inteligência artificial" not in sem_catalogo.lower()
+
+
+def test_nome_de_tema_nao_e_cortado():
+    """Com o catálogo, o nome do tema é a frase inteira da linha: onde ele aparece, quebra linha
+    em vez de cortar com reticências (29/11)."""
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parents[1] / "templates" / "partials"
+    alvos = {
+        "painel_temas_modal.html": "{{ t.nome }}",
+        "painel_quarter_detalhe.html": "{{ d.tema.nome }}",
+        "explorar_temas.html": "{{ tm.label }}",
+    }
+    for arq, expr in alvos.items():
+        linhas = [ln for ln in (raiz / arq).read_text(encoding="utf-8").splitlines() if expr in ln]
+        assert linhas, arq
+        for ln in linhas:
+            assert "truncate" not in ln, f"{arq}: {ln.strip()}"
