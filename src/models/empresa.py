@@ -95,6 +95,9 @@ class Empresa(Base):
     # cara do pós-coleta. NULL = usa o default do código (LIMIAR_NOVOS_DEFAULT). A cabeça
     # barata (classificação) roda sempre, independente disto.
     pos_coleta_limiar: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # Catálogo de rupturas (28/11): True = os temas desta empresa vêm do ENCAIXE nas linhas fixas
+    # (src/temas/encaixe.py), não do agrupamento; cruzamentos e ações de venda não rodam.
+    temas_catalogo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     criada_em: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     atualizada_em: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 

@@ -220,7 +220,18 @@ def nome_sem_detalhe(tipo: Optional[str]) -> str:
     return NOME_SEM_DETALHE.get(tipo or "", NOME_SEM_DETALHE_PADRAO)
 
 
-NOMES_SEM_DETALHE = frozenset({*NOME_SEM_DETALHE.values(), NOME_SEM_DETALHE_PADRAO})
+def _genericas_do_catalogo() -> frozenset:
+    # As linhas genéricas do catálogo de rupturas («Você foi bem/mal atendido.») são avaliação
+    # sem fato: mesma regra do "sem detalhe" — contam, nunca são eleitas (decisão de 29/11:
+    # ficam no rodapé). O texto vem do catálogo, não é reescrito aqui.
+    from src.temas.catalogo import GENERICAS
+
+    return frozenset(t.lower() for t in GENERICAS)
+
+
+NOMES_SEM_DETALHE = frozenset(
+    {*NOME_SEM_DETALHE.values(), NOME_SEM_DETALHE_PADRAO, *_genericas_do_catalogo()}
+)
 
 
 def eh_sem_detalhe(nome: Optional[str]) -> bool:

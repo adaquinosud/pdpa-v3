@@ -1094,14 +1094,21 @@ def executar_pos_coleta(
     r.falha_sistemica = rp.falha_sistemica
     r.falha_sistemica_motivo = rp.falha_sistemica_motivo
 
-    rl = detectar_e_persistir_literais(empresa_id)
-    r.cruz_literais = rl.cruzamentos_criados
+    if rp.catalogo:
+        # Catálogo de rupturas: cada linha mora numa posição só, então não há cruzamento; as
+        # ações de venda nasciam dele e do nome do tema agrupado — voltam no pedaço dos planos.
+        from types import SimpleNamespace
 
-    rsem = detectar_e_persistir_semanticos(empresa_id)
-    r.cruz_semanticos = rsem.cruzamentos_criados
+        rsem = ra = SimpleNamespace(input_tokens=0, output_tokens=0)
+    else:
+        rl = detectar_e_persistir_literais(empresa_id)
+        r.cruz_literais = rl.cruzamentos_criados
 
-    ra = gerar_e_persistir_acoes(empresa_id)
-    r.acoes = ra.acoes_geradas
+        rsem = detectar_e_persistir_semanticos(empresa_id)
+        r.cruz_semanticos = rsem.cruzamentos_criados
+
+        ra = gerar_e_persistir_acoes(empresa_id)
+        r.acoes = ra.acoes_geradas
 
     # ── Distribuição de símbolos pelos pilares (CP distribuicao-simbolos) ──
     # ANTES da camada quantitativa (ratios_mensais ↓ e tudo que lê subpilar):
@@ -1148,12 +1155,16 @@ def executar_pos_coleta(
     r.sugestoes_pulados = ms["pulados"]
 
     # desfecho RA já foi classificado na CABEÇA (custo já no odômetro).
-    od.estimado(
-        "rotulagem_temas",
-        rp.custo_usd_acumulado,
-        "clusters estimados × CUSTO_USD_POR_ROTULAGEM (conta fixa do pipeline de temas)",
-    )
     from src.custos.odometro import PRECO_HAIKU
+
+    if rp.catalogo:
+        od.medido("encaixe_catalogo", rp.encaixe_in, rp.encaixe_out, PRECO_HAIKU)
+    else:
+        od.estimado(
+            "rotulagem_temas",
+            rp.custo_usd_acumulado,
+            "clusters estimados × CUSTO_USD_POR_ROTULAGEM (conta fixa do pipeline de temas)",
+        )
 
     od.medido("cruzamentos_semanticos", rsem.input_tokens, rsem.output_tokens, PRECO_HAIKU)
     od.medido("acoes", ra.input_tokens, ra.output_tokens)

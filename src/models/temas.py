@@ -66,6 +66,12 @@ class Tema(Base):
     criado_por: Mapped[Optional[int]] = mapped_column(
         ForeignKey("usuarios.id", ondelete="SET NULL")
     )
+    # Catálogo de rupturas (28/11): tema que é LINHA do catálogo. NULL = tema de agrupamento ou
+    # manual. ``codigo`` é a identidade fixa da linha (src/temas/catalogo.py); slug = código.
+    codigo: Mapped[Optional[str]] = mapped_column(String)
+    subpilar: Mapped[Optional[str]] = mapped_column(String)
+    lado: Mapped[Optional[str]] = mapped_column(String)  # quebra | cumprida
+    generica: Mapped[Optional[bool]] = mapped_column(Boolean)
 
     __table_args__ = (
         UniqueConstraint("empresa_id", "slug", name="uq_temas_empresa_slug"),
@@ -107,7 +113,10 @@ class VerbatimTema(Base):
         CheckConstraint(
             "confianca >= 0.0 AND confianca <= 1.0", name="ck_verbatim_temas_confianca"
         ),
-        CheckConstraint("origem IN ('llm','manual','merge')", name="ck_verbatim_temas_origem"),
+        # 'catalogo' (28/11): vínculo do encaixe nas linhas fixas — as limpezas só apagam 'llm'.
+        CheckConstraint(
+            "origem IN ('llm','manual','merge','catalogo')", name="ck_verbatim_temas_origem"
+        ),
         Index("idx_verbatim_temas_verbatim", "verbatim_id"),
         Index("idx_verbatim_temas_tema", "tema_id"),
         Index("idx_verbatim_temas_bucket", "bucket_chave"),

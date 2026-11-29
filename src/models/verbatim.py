@@ -18,6 +18,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy import event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.models.base import Base
@@ -138,6 +139,9 @@ class Verbatim(Base):
         ForeignKey("usuarios.id", ondelete="SET NULL")
     )
     subpilar_anterior: Mapped[Optional[str]] = mapped_column(String)
+    # Catálogo de rupturas: destino do encaixe — código da linha, "sem_assunto" ou "nao_cabe".
+    # NULL = ainda não encaixado (o encaixe só processa NULL). Quem muda subpilar/tipo zera.
+    catalogo_destino: Mapped[Optional[str]] = mapped_column(String)
     tipo_anterior: Mapped[Optional[str]] = mapped_column(String)
     local_anterior: Mapped[Optional[int]] = mapped_column(Integer)
 
@@ -150,3 +154,15 @@ class Verbatim(Base):
 
     def __repr__(self) -> str:
         return f"<Verbatim id={self.id} subpilar={self.subpilar}>"
+
+
+def _zerar_encaixe_se_mudou(target, valor, antigo, _initiator):
+    # Catálogo de rupturas: o encaixe escolheu a linha entre as da posição e do lado que o
+    # comentário TINHA. Mudou subpilar ou tipo (classificador, reclassificação manual ou por
+    # versão de prompt), o destino zera e o encaixe refaz — e troca o vínculo antigo.
+    if antigo is not valor and antigo != valor:
+        target.catalogo_destino = None
+
+
+event.listen(Verbatim.subpilar, "set", _zerar_encaixe_se_mudou)
+event.listen(Verbatim.tipo, "set", _zerar_encaixe_se_mudou)

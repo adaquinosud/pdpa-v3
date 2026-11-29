@@ -74,6 +74,11 @@ class ResumoPipeline:
     custo_usd_acumulado: float = 0.0
     abortado_kill_switch: bool = False
     detalhes_buckets: List[Dict[str, Any]] = field(default_factory=list)
+    # Catálogo de rupturas: empresa com ``temas_catalogo`` usa o encaixe (src/temas/encaixe.py)
+    # em vez do agrupamento; tokens MEDIDOS do encaixe (Haiku) p/ o odômetro.
+    catalogo: bool = False
+    encaixe_in: int = 0
+    encaixe_out: int = 0
 
 
 def _hash_escopo(empresa_id: int, ag_id: Optional[int], sub: str, tipo: str, label: str) -> str:
@@ -578,8 +583,11 @@ def processar_empresa(
             raise ValueError(f"empresa_id={empresa_id} não encontrada")
         empresa_nome = emp.nome
         setor = emp.setor
+        catalogo = bool(getattr(emp, "temas_catalogo", False))
 
     resumo = ResumoPipeline(empresa_id=empresa_id, empresa_nome=empresa_nome)
+    if catalogo:
+        return _processar_catalogo(empresa_id, resumo, dry_run=dry_run)
 
     corte = data_corte(empresa_id) if aplicar_janela else None
     verbatins = _carregar_verbatins_empresa(empresa_id, corte=corte)
@@ -653,6 +661,30 @@ def processar_empresa(
     resumo.temas_desativados = _desativar_sem_vinculo(empresa_id)
 
     # Guard de falha sistêmica: a rotulagem caiu na rodada (LLM infra). Nível de RODADA.
+    resumo.falha_sistemica, resumo.falha_sistemica_motivo = _avaliar_falha_sistemica(
+        resumo.falhas_chamada, resumo.clusters_tentados
+    )
+    return resumo
+
+
+def _processar_catalogo(
+    empresa_id: int, resumo: ResumoPipeline, *, dry_run: bool
+) -> ResumoPipeline:
+    """Empresa no catálogo de rupturas: encaixa só o comentário novo nas linhas fixas e refaz o
+    cache a partir dos vínculos. Não agrupa, não renomeia, não zera vínculo e não desativa tema:
+    a linha com zero é informação (leitura de espaço), não lixo."""
+    from src.temas.encaixe import encaixar_empresa
+    from src.temas.limpeza import _regenerar_cache_por_vinculos
+
+    resumo.catalogo = True
+    m = encaixar_empresa(empresa_id, dry_run=dry_run)
+    resumo.clusters_tentados, resumo.falhas_chamada = m["lotes"], m["lotes_falhos"]
+    resumo.vinculos_criados = m["encaixados"]
+    resumo.encaixe_in, resumo.encaixe_out = m["in"], m["out"]
+    resumo.custo_usd_acumulado = round((m["in"] * 1.0 + m["out"] * 5.0) / 1e6, 6)  # Haiku
+    if dry_run:
+        return resumo
+    resumo.cache_rows_criadas = _regenerar_cache_por_vinculos(empresa_id)
     resumo.falha_sistemica, resumo.falha_sistemica_motivo = _avaliar_falha_sistemica(
         resumo.falhas_chamada, resumo.clusters_tentados
     )

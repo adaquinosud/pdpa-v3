@@ -225,6 +225,7 @@ def test_executar_roda_com_force_e_encadeia(client_loyall, db_session, monkeypat
             custo_usd_acumulado=0.01,
             falha_sistemica=False,
             falha_sistemica_motivo=None,
+            catalogo=False,
         ),
     )
     monkeypatch.setattr(
@@ -288,6 +289,7 @@ def test_executar_passa_limite_para_classificar(client_loyall, db_session, monke
             custo_usd_acumulado=0.0,
             falha_sistemica=False,
             falha_sistemica_motivo=None,
+            catalogo=False,
         ),
     )
     monkeypatch.setattr(
