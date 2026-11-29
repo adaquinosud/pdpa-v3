@@ -3729,6 +3729,69 @@ Conserto de dado real em produção, **não fabricação**. Registro obrigatóri
 - **Arrasto esperado:** na próxima cauda da Carbel, os cruzamentos são recalculados ($0) e as 2
   ações de venda com bucket alterado regeram sozinhas (pago, teto medido ~R$ 0,17).
 
+### 4.75 Catálogo de rupturas — primeiro pedaço fechado, Carbel virada (29/nov · Live `c84f867`)
+
+**O que é.** Os temas da Carbel deixam de ser rótulos livres: cada comentário é encaixado numa das
+84 linhas fixas do catálogo (82 específicas + 2 genéricas, «Você foi mal atendido.» e «Você foi bem
+atendido.», ambas em Pa1). Fonte do texto: `docs/catalogo-de-rupturas.md`; cópia que o código lê:
+`src/temas/catalogo.py` (teste falha se divergirem). O código da linha é a identidade do tema e
+nunca é reaproveitado. A lista é a mesma para toda empresa. Só a Carbel está ligada
+(`empresas.temas_catalogo`); sem a flag, nada muda.
+
+**SHAs (main, nesta ordem):** `ff8a48d` (doc, 84 linhas) → `c459ab4` (classificador v3.4) →
+`77d55be` (fatia 1a: catálogo e encaixe, desligados) → `748abdf` + `2b58e37` (fatia 1b: virada) →
+`2f162fb` (virada recalcula a série mensal) → `0e5110a` + `3c189d6` (vínculo conta só tema ativo)
+→ `57caf6e` (fatia 1c: aba Temas e impressos) → `0b84cb3` → `5866a30` → `793ca74` (pé da genérica)
+→ `af0d438` → `616746b` (subtítulos da seção 07) → `c84f867` (nome de tema não é cortado).
+`c84f867` conferido no `/healthz` em 29/11.
+
+**Tela e impresso (fatia 1c).** A aba Temas mostra, por posição e lado, todas as linhas do
+catálogo, com número, % sobre as críticas (ou elogios) com texto da posição e 2 exemplos; zeradas no
+fim. Rodapé de cada lado: genérica (só Pa1), sem assunto, não cabe, aguardando encaixe. Janela de 6
+meses. Parecer ("a voz") e Pontual (seção 07) mostram as 5 linhas de maior volume de cada lado; a
+genérica vai no pé, texto único nos dois PDFs:
+
+> Na linha geral: N de BASE (P%) ficaram em "Você foi mal atendido". Contam na base e não entram na
+> lista. (no Pontual: "na tabela"; o ponto final do texto da linha sai só na exibição)
+
+Subtítulo da seção 07 do Pontual, sem "inteligência artificial" nem nome interno (decisão de 29/11):
+com catálogo, "O que os clientes falam. Cada comentário foi colocado numa lista fixa de assuntos, a
+mesma para qualquer empresa, separada entre o que quebrou e o que foi cumprido."; sem catálogo,
+"O que os clientes falam. Padrões recorrentes nos comentários coletados, agrupados por tipo."
+Na tela, o rótulo da genérica é "Linha geral («…»)", para não colidir com a categoria "sem assunto".
+
+**Medido na Carbel (29/11, prévia sobre o código da branch, Shell do Render).** Tela, janela desde
+02/06/2026: 31 de 82 linhas com comentário. Impresso, sem janela, todas as posições: crítica 39 de
+405 (10%) na genérica; elogio 354 de 958 (37%).
+
+**Sonda paga dos genéricos (29/11, US$ 0,0772 ≈ R$ 0,45 medidos, odômetro `sonda_genericos`).**
+Reencaixe hipotético, nada gravado. Críticas na genérica (39): 13 tinham linha específica de Pa1,
+17 de outra posição, 8 sem assunto, 1 não cabe — 30 de 39 descrevem caso concreto. Elogios na
+genérica (354): 289 sem assunto, 59 de outra posição, 6 de Pa1. Por isso o pé descreve a
+classificação ("ficaram em"), não o conteúdo ("só dizem" foi descartado).
+
+**Custo do pedaço.** Informado na aprovação de 29/11 como R$ 27,05 medidos; **não conferido por
+comando nesta sessão** — conferir no odômetro (`custos_execucao` da Carbel desde 28/11, por origem)
+antes de citar.
+
+**Aberto (não entra neste pedaço):**
+- Reencaixe dos genéricos de crítica nas linhas específicas (a sonda mostrou que funciona). Mexe
+  no dado do catálogo e no fluxo de encaixe — frente própria.
+- Pa2 crítica: 19 de 23 (83%) em "não cabe", as 4 linhas zeradas. Catálogo de Pa2 não cobre o que
+  os clientes falam, ou o encaixe erra — a investigar.
+- Texto das linhas em avaliação pelo Alexandre (começou por Pa1-C2). Trocar texto não é troca de
+  template: `Tema.nome`, `TemaCache.tema_label` e o slug das anomalias de tema (`camada2.py`) seguem
+  o texto, e o texto entra no prompt do encaixe. Juntar as trocas numa frente só.
+- `TemaCache.tema_label` recebe a frase da linha (`limpeza._regenerar_cache_por_vinculos`), e
+  `pesquisa/contexto.render_focos` a envia ao modelo que escreve as perguntas da pesquisa. Só temas
+  de crítica viram foco (`escopo._focos_tema`, `tipo == "detrator"`). Saída do modelo com a frase
+  inteira ainda não conferida — sonda paga preparada.
+- Conferir na tela: filtro de tema da aba Verbatins, lista "a voz" do Parecer, telas de Pesquisa
+  (`_focos.html`, `confronto.html`). O PDF da seção 07 e o painel Top temas foram conferidos pelo
+  Alexandre em 29/11.
+- Sonda de jobs antes de deploy passou a olhar `empresas.pos_coleta_status = 'rodando'`, sinal
+  direto de pós-coleta que a versão usada até 22:00 UTC de 29/11 não lia.
+
 ---
 
 ## 5. Os cases
@@ -6317,7 +6380,7 @@ o caminho é filtrar no cálculo.
 
 ---
 
-## 8. Estado dos SHAs (todos Live · atual `2e27cae`)
+## 8. Estado dos SHAs (todos Live · atual `c84f867`, conferido no `/healthz` em 29/11)
 
 **Avaliador de documentos (só admin):** `7fe0662` (régua + dados) → `37e81aa`
 (extração + conferência de citação) → `ee248c5` (tabela) → `9cb4bc0` (motor) →
