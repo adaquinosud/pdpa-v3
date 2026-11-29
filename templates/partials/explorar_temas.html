@@ -199,7 +199,7 @@
       {% set r = ld.rodape %}
       {% if r.base %}
       <p class="text-[11px] text-loyall-500 mt-1">
-        {% if ld.generica_texto %}Sem detalhe («{{ ld.generica_texto }}»): <strong>{{ r.generica.n }}</strong> ({{ r.generica.pct }}%) · {% endif %}sem assunto: <strong>{{ r.sem_assunto.n }}</strong> ({{ r.sem_assunto.pct }}%)
+        {% if ld.generica_texto %}Linha geral («{{ ld.generica_texto }}»): <strong>{{ r.generica.n }}</strong> ({{ r.generica.pct }}%) · {% endif %}sem assunto: <strong>{{ r.sem_assunto.n }}</strong> ({{ r.sem_assunto.pct }}%)
         · não cabe em nenhuma linha: <strong>{{ r.nao_cabe.n }}</strong> ({{ r.nao_cabe.pct }}%){% if r.pendente.n %}
         · aguardando encaixe: <strong>{{ r.pendente.n }}</strong> ({{ r.pendente.pct }}%){% endif %}
       </p>
