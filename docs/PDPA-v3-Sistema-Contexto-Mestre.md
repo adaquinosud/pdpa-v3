@@ -3790,9 +3790,13 @@ odômetro da Carbel desde 28/11: US$ 7,9990 ≈ R$ 46,39.
 - `TemaCache.tema_label` recebe a frase da linha (`limpeza._regenerar_cache_por_vinculos`), e
   `pesquisa/contexto.render_focos` a envia ao modelo que escreve as perguntas da pesquisa. Só temas
   de crítica viram foco (`escopo._focos_tema`, `tipo == "detrator"`). Saída do modelo com a frase
-  inteira ainda não conferida. A sonda (29/11) não gerou nada: 0 temas com foco no nível empresa.
-  Causa provável, por leitura: o cache do catálogo grava `agrupamento_id` da loja, e o foco de empresa
-  lê só `agrupamento_id IS NULL`; na Carbel toda loja tem agrupamento. Não medido.
+  inteira ainda não conferida. A sonda (29/11) não gerou nada: 0 temas com foco no nível empresa
+  (o foco de empresa lê só `agrupamento_id IS NULL`). O pipeline antigo grava com o mesmo grão
+  (`pipeline.py:90`), então a lista vazia **não é efeito comprovado da virada**; se a Carbel tinha
+  temas no nível empresa antes de 29/11 não foi medido.
+  **Decisão do Alexandre (29/11): a tela de Pesquisa fica como está.** O foco por subpilar é o
+  caminho usado; tema é opcional. **Item aberto, não defeito:** ninguém viu ainda uma pergunta gerada
+  com a frase do catálogo dentro. Quando valer a pena, rodar a sonda pelo escopo de agrupamento.
 - Conferir na tela: filtro de tema da aba Verbatins, lista "a voz" do Parecer, telas de Pesquisa
   (`_focos.html`, `confronto.html`). O PDF da seção 07 e o painel Top temas foram conferidos pelo
   Alexandre em 29/11.
