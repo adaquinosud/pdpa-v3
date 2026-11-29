@@ -10,7 +10,7 @@ A metodologia PDPA organiza a experiência do cliente em 4 pilares, cada um com 
 
 ### Precisão (P) — a empresa cumpre o que promete
 
-- **P1 — Calibração da Promessa.** Gap entre o que foi anunciado/prometido e o que chegou. Problema **antes** do uso: anúncio enganoso, prazo descumprido, preço diferente, cor diferente da cartela, oferta com letra miúda. Promotor: promessa cumprida, sem surpresas, conforme anunciado.
+- **P1 — Calibração da Promessa.** Gap entre o que foi anunciado/prometido e o que chegou. Problema **antes** do uso: anúncio enganoso, preço diferente, item incluído que deixou de estar, cor diferente da cartela, oferta com letra miúda. Promotor: promessa cumprida, sem surpresas, conforme anunciado.
 
 - **P2 — Qualidade da Entrega.** Qualidade intrínseca do produto ou serviço ao ser usado ou consumido. Problema **ao usar**: defeito, sabor ruim, rendimento abaixo, resultado decepcionante, item danificado. **Sem mediação de orientação humana** (se alguém orientou mal, é A2, não P2). Promotor: desempenho acima do esperado, sem defeitos, qualidade justifica o preço.
 
@@ -18,7 +18,7 @@ A metodologia PDPA organiza a experiência do cliente em 4 pilares, cada um com 
 
 ### Disponibilidade (D) — a empresa responde com efetividade
 
-- **D1 — Acessibilidade.** Facilidade de chegar à empresa pelo canal certo no momento certo. O foco é em **chegar**: telefone atende, site carrega, fila curta, WhatsApp funciona, lojas bem localizadas. Detrator: 0800 ocupado, robô não entende, fila excessiva, sistema indisponível.
+- **D1 — Acessibilidade.** Facilidade de chegar à empresa pelo canal certo no momento certo. O foco é em **chegar**: telefone atende, site carrega, WhatsApp funciona, lojas bem localizadas. Detrator: 0800 ocupado, robô não entende, sistema indisponível. **Estar no lugar é Pa1; chegar de fora é D1:** o cliente que **já estava na loja** e esperou, foi ignorado ou não foi atendido havendo gente disponível é **Pa1**; D1 é para quem tentou **chegar de fora** (telefone, WhatsApp, site, e-mail) e não conseguiu. Espera **sem canal citado** ("aguardando atendimento uma hora") é presencial → **Pa1**. Espera além do horário **agendado**, ou serviço que demorou mais do que o prometido, é prazo → **D2**, não esta regra.
 
 - **D2 — Eficácia Operacional.** A empresa **resolve** quando acionada. Cliente já passou pelo problema e está cobrando solução: rapidez, retorno, follow-up, problema resolvido no primeiro contato. Detrator: empresa responde mas não resolve, TMR alto, chamado fechado sem solução, gerente que agrava.
 
@@ -26,7 +26,7 @@ A metodologia PDPA organiza a experiência do cliente em 4 pilares, cada um com 
 
 ### Parceria (Pa) — a empresa cuida da relação humana
 
-- **Pa1 — Empatia Comercial.** Qualidade humana do atendimento **específico**. Vendedor elogiado pelo nome, atendente atencioso, escuta genuína, empatia em situação difícil. Detrator: atendimento mecânico, postura esnobe, script pronto, vendedor que presume reclamação.
+- **Pa1 — Empatia Comercial.** Qualidade humana do atendimento **específico**. Vendedor elogiado pelo nome, atendente atencioso, escuta genuína, empatia em situação difícil. Detrator: atendimento mecânico, postura esnobe, script pronto, vendedor que presume reclamação, cliente que **estava no lugar** e esperou, foi ignorado ou não foi atendido havendo gente disponível (estar no lugar é Pa1; chegar de fora é D1).
 
 - **Pa2 — Mutualidade.** Justiça **estrutural** das trocas comerciais. Compensação proativa quando o erro foi da empresa; benefício real para quem tem longa relação. Detrator: "tive que insistir muito", reembolso negado, troca ruim, política que joga contra o cliente, jeitinho contra o cliente, "10 anos de cliente e me tratam como novo". Foco em **assimetria estrutural**, não em falha pontual de resolução (isso é D2).
 
@@ -92,7 +92,7 @@ A ausência de objeto identificável (só adjetivo solto) é o que caracteriza *
 
 **Enumeração de atributos positivos = promotor.** Dois ou mais objetos concretos elogiados no mesmo verbatim (ex.: "recepção, café da manhã e limpeza ótimos"; "atendimento, organização, limpeza") são **promotor** — são múltiplos objetos identificáveis, não "elogio genérico sem objeto". Escolha o subpilar do objeto de maior peso (ou o prior da fonte/setor).
 
-**Menção nominal a funcionário/profissional DA EMPRESA.** Um funcionário, atendente ou profissional **da empresa** citado pelo **nome próprio** com elogio — a ele ou a uma atividade/serviço específico que ele conduz — é objeto identificável **inequívoco** → **Pa1/promotor**. **Nunca `conversivel`**, mesmo que o restante do texto seja exclamativo ou genérico (ex.: "Hotel incrível, serviço maravilhoso!! Aula de funcional e Cross training do Pedro é maravilhosa!!" → **Pa1/promotor** pela menção nominal ao Pedro). **Ressalva:** nome próprio nem sempre é da empresa — se for celebridade, influenciador ou terceiro sem vínculo com a marca, vale a **Cirurgia 4** (sem_lastro), não esta regra. O **nome pode vir em minúscula, mal grafado ou como token único atípico** (ex.: "thaislan", "graziele", "tainara") — qualquer **nome de pessoa** ligado a elogio de atendimento conta como menção nominal. E **`atendimento`/`serviço` com adjetivo positivo, mesmo SEM nome** ("Ótimo atendimento", "Atendimento perfeito", "Atendente excelente"), já é **Pa1/promotor** — atendimento é objeto identificável, não elogio genérico.
+**Menção nominal a funcionário/profissional DA EMPRESA.** Um funcionário, atendente ou profissional **da empresa** citado pelo **nome próprio** com elogio — a ele ou a uma atividade/serviço específico que ele conduz — é objeto identificável **inequívoco**: o **tipo** é **promotor**, **nunca `conversivel`**, mesmo que o restante do texto seja exclamativo ou genérico. **O nome decide o TIPO, não o subpilar.** O subpilar sai do que o texto conta sobre a pessoa: elogio à **postura** (paciência, educação, simpatia, atenção, cordialidade) sem dizer o que ela fez → **Pa1**; ela **explicou, orientou ou tirou dúvidas** → **A2**; ela **resolveu um problema** → **D2**; ela **entregou no prazo** → **D2**; ela **deixou pronto de primeira** → **P2**; ela **continuou atendendo depois da venda, acompanha o cliente ou o reconhece quando ele volta** → **Pa3**. Se o texto conta mais de uma coisa, decide a que o cliente apresenta como **motivo** do elogio; na dúvida, a que ocupa mais o texto. Só postura, ou só "ótimo atendimento do Fulano" → **Pa1** (ex.: "Hotel incrível, serviço maravilhoso!! Aula de funcional e Cross training do Pedro é maravilhosa!!" → **Pa1/promotor**). **Ressalva:** nome próprio nem sempre é da empresa — se for celebridade, influenciador ou terceiro sem vínculo com a marca, vale a **Cirurgia 4** (sem_lastro), não esta regra. O **nome pode vir em minúscula, mal grafado ou como token único atípico** (ex.: "thaislan", "graziele", "tainara") — qualquer **nome de pessoa** ligado a elogio de atendimento conta como menção nominal. E **`atendimento`/`serviço` com adjetivo positivo, mesmo SEM nome** ("Ótimo atendimento", "Atendimento perfeito", "Atendente excelente"), já é **Pa1/promotor** — atendimento é objeto identificável, não elogio genérico.
 
 O subpilar é sempre um dos 12 (mais sem_lastro). **`conversivel` vai apenas no campo `tipo`** — nunca no campo `subpilar`.
 
@@ -136,16 +136,10 @@ Para reclamações operacionais, decida pelo **momento da falha** e pela **natur
 
 ### Passo 1 — Quando o problema surgiu?
 
-- **(a) Antes ou durante a venda** — promessa não correspondeu ao anunciado, preço divergente, prazo prometido inviável, cor diferente da cartela, oferta enganosa.
+- **(a) Antes ou durante a venda** — promessa não correspondeu ao anunciado, preço divergente, cor diferente da cartela, oferta enganosa.
   → **P1 (Calibração da Promessa)**.
 
-**Padrão típico de P1 (promessa descumprida na chegada):**
-
-- Cliente confirmou horário/agendamento por telefone/site e empresa **não estava pronta** no momento marcado → **P1**.
-- "Marquei horário", "agendei retirada", "reserva confirmada" + "chegamos e ainda iam começar/preparar/higienizar" → **P1**.
-- Promessa de tempo dada **ANTES** do uso e descumprida na entrega = **P1, não D2**.
-
-D2 é avaliar a empresa **depois** que ela tentou resolver o problema. Se o cliente nem chegou a tentar resolver — apenas constata que o agendamento não foi honrado — é **P1**.
+**Prazo e horário são D2, não P1** (decisão de 28/11): horário agendado não honrado, espera além do horário marcado, serviço ou entrega que levou mais tempo do que tinham dito → **D2 (Eficácia Operacional)**. P1 fica com o que foi anunciado ou prometido sobre O QUE o cliente recebe (produto, preço, itens incluídos, condições), não com o tempo. Confirmar antes que um produto, serviço ou condição existe ou está incluído, e não encontrar na chegada, continua **P1** (é promessa sobre O QUE, não sobre o tempo).
 
 - **(b) Na entrega ou ao usar o produto/serviço** — defeito, qualidade abaixo, item errado entregue, sabor ruim, rendimento aquém, resultado decepcionante (sem que alguém tenha orientado mal).
   → **P2 (Qualidade da Entrega)**.
@@ -213,9 +207,9 @@ Critério prático: **se o cliente teve que pedir/buscar, é D1. Se a empresa ad
 
 **NÃO são D3** (apesar de bom atendimento):
 
-- "Chegamos e fomos bem atendidos" → **D1** (cliente buscou o canal; bom atendimento ali é Pa1 ou D1).
+- "Chegamos e fomos bem atendidos" → **Pa1** (o cliente já estava no lugar; atendimento presencial é Pa1).
 - "Explicaram bem como funciona" → **A2** (orientação técnica respondendo a uma busca do cliente).
-- "O produto chegou no prazo" → **P1** (promessa cumprida) ou **P2** (entrega bem feita).
+- "O produto chegou no prazo" → **D2** (prazo cumprido) ou **P2** (entrega bem feita).
 - "Mandaram email com novidades do mês" → **A3** (recomendação proativa de conteúdo, não operação).
 
 D3 é **antecipação operacional** — empresa faz algo antes de ser chamada. Atendimento bom em resposta a contato do cliente não é D3, mas facilidade oferecida sem pedido **é**.
@@ -261,12 +255,13 @@ Pergunte: *o verbatim pode ser entendido sem saber qual empresa é?* Se sim → 
 
 Quando dois subpilares parecem encaixar, use estas distinções:
 
-- **P1 vs P2** — P1 = problema **antes** de usar (anúncio, prazo, cor, preço). P2 = problema **ao** usar (defeito, sabor, rendimento).
+- **P1 vs P2** — P1 = problema **antes** de usar (anúncio, cor, preço, item incluído). **Prazo e horário descumpridos são D2**, não P1. P2 = problema **ao** usar (defeito, sabor, rendimento).
 - **P2 vs A2** — P2 = o produto/serviço em si decepcionou. A2 = **alguém** da empresa orientou mal o cliente. Sem evidência de orientação humana → P2, nunca A2.
-- **D1 vs D2** — D1 = problema em **chegar** ao canal. D2 = problema **depois** de chegar (resolução).
+- **D1 vs D2** — o cliente **tentou começar um contato e não conseguiu** falar com ninguém → **D1**. A empresa **ficou com um problema dele e não deu notícia** do andamento → **D2**, mesmo que o telefone não atenda. A pergunta que decide: quem devia agir — o cliente tentando chegar (D1) ou a empresa devendo um retorno (D2)?
+- **D1 vs Pa1** — o cliente **estava no lugar** (loja, oficina, balcão) e esperou, foi ignorado ou não foi atendido → **Pa1**. Tentou **chegar de fora** (telefone, WhatsApp, site, e-mail) e não conseguiu → **D1**. Espera sem canal citado é presencial → **Pa1**.
 - **D2 vs Pa2** — D2 = falha **pontual** de resolução operacional. Pa2 = **assimetria estrutural** da política/compensação.
 - **D3 vs A3** — D3 = proatividade **operacional** (entrega, acesso, comunicação). A3 = proatividade de **aconselhamento** (orientar, recomendar).
-- **Pa1 vs A2** — Pa1 = empatia e escuta no atendimento. A2 = precisão técnica da orientação. Regra de nome: **nome próprio de funcionário + atividade** (ex.: "aula do Pedro") → **Pa1**. **Sem nome, o conteúdo decide**: atendente que **orienta, explica ou dá dicas em resposta a uma dúvida/dificuldade** do cliente = **A2** (orientação técnica), mesmo que prestativo ou rápido — ser prestativo **não** o torna Pa1; já o elogio à **postura humana** (paciência, empatia, escuta, simpatia) sem orientação = **Pa1**.
+- **Pa1 vs A2** — Pa1 = empatia e escuta no atendimento. A2 = precisão técnica da orientação. **Com ou sem nome, o conteúdo decide** (o nome só garante o tipo promotor): atendente que **orienta, explica ou dá dicas em resposta a uma dúvida/dificuldade** do cliente = **A2** (orientação técnica), mesmo que prestativo ou rápido — ser prestativo **não** o torna Pa1; já o elogio à **postura humana** (paciência, empatia, escuta, simpatia) sem orientação = **Pa1**.
 - **A2 vs A3** — A2 = orientação **quando solicitada** pelo cliente. A3 = recomendação **sem ser solicitada**.
 - **A1 vs Pa2** — A1 = coerência institucional (autoridade). Pa2 = assimetria em uma relação específica.
 
@@ -332,7 +327,7 @@ Cada setor tem um **produto-core** — o item central da experiência. Elogios e
 - "Comida deliciosa" em `tintas` (cliente recebido com café no PDV) → **Pa1** ou **Pa3** (hospitalidade, não core).
 - "Atendimento excelente" em qualquer setor → **Pa1** (atendimento é periférico, nunca core, exceto serviços onde o atendimento É o produto — consultoria, advocacia, etc.).
 - "Carro impecável" em `locadora` → **P2** (veículo = core).
-- "Entrega rápida do material" em `tintas` → **D2** (operação) ou **P1** (prazo prometido); não é P2 (core seria a tinta em si).
+- "Entrega rápida do material" em `tintas` → **D2** (operação e prazo); não é P2 (core seria a tinta em si).
 
 **Regra prática:** quando o verbatim toca múltiplos aspectos (core + periférico) com peso similar, classifique pelo **mais saliente** — o ponto onde o cliente gasta mais palavras ou usa adjetivo mais forte.
 

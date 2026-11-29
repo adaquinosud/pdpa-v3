@@ -13,12 +13,12 @@
 #
 # Distribuição (13 casos):
 # - 3× D2 → Pa2  (Cirurgia 2 Passo 2: resolução vs compensação)
-# - 2× D2 → P1   (Cirurgia 2 Passo 1: promessa antes da venda)
+# - 2× P1 → D2   (prazo/horário descumprido é D2 — invertido em 28/11)
 # - 1× D2 → P2   (defeito intrínseco)
 # - 4× A1 → outros (P2 / A2 / A3 / D1) — Cirurgia 1
 # - 1× celebridade → sem_lastro (Cirurgia 4)
 # - 1× D3 vs D1 (infra antecipatória)
-# - 1× funcionário nomeado + elogio → Pa1/promotor (fronteira Pa1×A2×conversível)
+# - 1× funcionário nomeado + elogio → promotor; subpilar pelo que ele fez (28/11)
 
 casos_limite:
   # Padrão D2→Pa2 (3 casos)
@@ -34,14 +34,15 @@ casos_limite:
     subpilar_correto: "Pa2"
     NAO_classificar_como: "D2"
 
-  # Padrão D2→P1 (2 casos)
+  # Padrão P1→D2 (2 casos) — invertido em 28/11: prazo e horário descumpridos são D2 (o catálogo
+  # tem «Levaram mais tempo do que tinham dito» em D2 e nenhuma linha de tempo em P1).
   - padrao: "Promessa telefônica/agendamento descumprida na chegada (cliente confirmou antes, empresa não estava pronta)"
-    subpilar_correto: "P1"
-    NAO_classificar_como: "D2"
+    subpilar_correto: "D2"
+    NAO_classificar_como: "P1"
 
   - padrao: "Tempo prometido na venda divergente da realidade (disseram 15min, demorou 45)"
-    subpilar_correto: "P1"
-    NAO_classificar_como: "D2"
+    subpilar_correto: "D2"
+    NAO_classificar_como: "P1"
 
   # Padrão D2→P2 (1 caso)
   - padrao: "Defeito intrínseco do produto manifestado no primeiro uso"
@@ -70,9 +71,9 @@ casos_limite:
     subpilar_correto: "sem_lastro"
     tipo_correto: "inativo"
 
-  # Padrão funcionário nomeado → Pa1/promotor (fronteira Pa1×A2×conversível)
-  - padrao: "Funcionário/profissional DA EMPRESA citado pelo nome com elogio a ele ou a uma atividade/serviço que ele conduz (ex.: 'aula de funcional e cross training do Pedro é maravilhosa') — objeto identificável inequívoco; nome de funcionário + atividade => Pa1/promotor, NÃO A2, NÃO conversivel, NÃO sem_lastro (mesmo com o resto do texto exclamativo/genérico)"
-    subpilar_correto: "Pa1"
+  # Padrão funcionário nomeado (28/11): o nome decide o TIPO (promotor), não o subpilar
+  - padrao: "Funcionário DA EMPRESA citado pelo nome e elogiado pelo que FEZ (explicou ou tirou dúvidas → A2; resolveu um problema → D2; entregou no prazo → D2; deixou pronto de primeira → P2; continuou atendendo depois da venda → Pa3) — o nome garante o tipo promotor, NÃO conversivel, NÃO sem_lastro; só a postura (paciência, simpatia, atenção) ou só \"ótimo atendimento do Fulano\" é Pa1"
+    subpilar_correto: "conforme o que fez"
     tipo_correto: "promotor"
 
   # Padrão D3 vs D1 (golden set CR-D3-01 + reauditoria 2026-05-23)

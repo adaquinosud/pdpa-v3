@@ -81,7 +81,7 @@ logger = logging.getLogger(__name__)
 # ── Constantes ───────────────────────────────────────────────────────────
 
 PROMPT_PATH = Path(__file__).parent / "prompts" / "classifier_v3_prompt.md"
-PROMPT_VERSAO = "v3.3"  # v3.3: reduz over-conversivel (estrutura/atendimento como objeto)
+PROMPT_VERSAO = "v3.4"  # 28/11: nome decide o tipo; prazo é D2; estar no lugar é Pa1
 
 HAIKU_MODEL = "claude-haiku-4-5-20251001"
 MODEL = HAIKU_MODEL  # alias mantido para compatibilidade com imports antigos

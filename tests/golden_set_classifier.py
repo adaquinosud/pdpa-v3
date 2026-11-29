@@ -89,9 +89,9 @@ GOLDEN_SET = [
         "Não adianta nada marcar horário pra retirada, pois chegamos no horário marcado "
         "e eles ainda falam que vão COMEÇAR a higienizar e ainda será necessário "
         "aguardar 1h. Falta de noção e compromisso total.",
-        "P1",
+        "D2",  # era P1; 28/11: horário agendado não honrado é D2 (prompt v3.4)
         "detrator",
-        "Cirurgia 2 Passo 1 (promessa antes da venda)",
+        "Cirurgia 2 Passo 1 (horário descumprido → D2)",
         "locadora",
     ),
     (
@@ -110,9 +110,9 @@ GOLDEN_SET = [
         "prato Gratinado Piamontes era o mais rápido e que estaria pronto em 15 minutos. "
         "Grupos de pessoas chegaram na minha frente e acabei esperando 45 minutos para "
         "receber meu prato.",
-        "P1",
+        "D2",  # era P1; 28/11: prazo prometido e descumprido é D2 (prompt v3.4)
         "detrator",
-        "Cirurgia 2 Passo 1 (calibração de prazo)",
+        "Cirurgia 2 Passo 1 (prazo descumprido → D2)",
         "restaurante",
     ),
     # ─── CIRURGIA 1 — A1 restritivo (elogio sem critério comparativo) ───
