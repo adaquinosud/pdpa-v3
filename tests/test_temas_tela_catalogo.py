@@ -119,10 +119,7 @@ def test_impresso_genérica_no_pé(client_loyall, db_session):
     assert (g["promotor"]["n"], g["promotor"]["base"]) == (1, 2)
 
     html = render_template("relatorios/_rodape_generica.html", g=g["detrator"], onde="lista")
-    assert (
-        f"Na linha geral: 1 de 6 (17%) ficaram em “{TEXTO['Pa1-Q6']}”, sem uma linha específica"
-        in html
-    )
+    assert f"Na linha geral: 1 de 6 (17%) ficaram em “{TEXTO['Pa1-Q6']}”. Contam na base" in html
     assert "não entram na lista" in html
     vazio = {"n": 0, "base": 6, "pct": 0, "texto": "x"}
     assert render_template("relatorios/_rodape_generica.html", g=vazio, onde="lista").strip() == ""

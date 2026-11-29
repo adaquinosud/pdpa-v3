@@ -1,5 +1,5 @@
 {# Rodapé da linha genérica do catálogo de rupturas (fatia 1c), o mesmo no Parecer e no Diagnóstico
    Pontual. Recebe ``g`` = generica_por_tipo(...)[tipo] e ``onde`` = "lista" ou "tabela". #}
 {% if g and g.n %}
-<div class="muted" style="font-size:8.5pt;margin-top:3pt">Na linha geral: {{ g.n }} de {{ g.base }} ({{ g.pct }}%) ficaram em “{{ g.texto }}”, sem uma linha específica. Contam na base e não entram na {{ onde }}.</div>
+<div class="muted" style="font-size:8.5pt;margin-top:3pt">Na linha geral: {{ g.n }} de {{ g.base }} ({{ g.pct }}%) ficaram em “{{ g.texto }}”. Contam na base e não entram na {{ onde }}.</div>
 {% endif %}
