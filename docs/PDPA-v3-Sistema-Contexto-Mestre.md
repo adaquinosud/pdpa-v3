@@ -3770,9 +3770,14 @@ Reencaixe hipotético, nada gravado. Críticas na genérica (39): 13 tinham linh
 genérica (354): 289 sem assunto, 59 de outra posição, 6 de Pa1. Por isso o pé descreve a
 classificação ("ficaram em"), não o conteúdo ("só dizem" foi descartado).
 
-**Custo do pedaço.** Informado na aprovação de 29/11 como R$ 27,05 medidos; **não conferido por
-comando nesta sessão** — conferir no odômetro (`custos_execucao` da Carbel desde 28/11, por origem)
-antes de citar.
+**Custo do pedaço.** R$ 27,05 = virada (R$ 23,19) + pós-coleta seguinte à virada (US$ 0,665 ≈
+R$ 3,86), pelas duas últimas linhas do log da virada. Odômetro da Carbel (`custos_execucao`, empresa
+5, desde 28/11 00:00 UTC, câmbio R$ 5,80), conferido em 29/11 22:3x:
+`virada_catalogo` 1× US$ 3,9982 ≈ R$ 23,19 (**bate**); `pos_coleta` 3× somando US$ 1,3925 — a de
+US$ 0,665 não foi isolada linha a linha. Fora do critério dos R$ 27,05, no mesmo período:
+`sonda_paga_regras_classif` R$ 13,51 + `_conferencia` R$ 1,09 (fronteiras do v3.4),
+`refaz_leituras_bloqueio` R$ 0,08, `sonda_genericos` R$ 0,45, e as outras duas pós-coletas. Total do
+odômetro da Carbel desde 28/11: US$ 7,9990 ≈ R$ 46,39.
 
 **Aberto (não entra neste pedaço):**
 - Reencaixe dos genéricos de crítica nas linhas específicas (a sonda mostrou que funciona). Mexe
@@ -3785,7 +3790,9 @@ antes de citar.
 - `TemaCache.tema_label` recebe a frase da linha (`limpeza._regenerar_cache_por_vinculos`), e
   `pesquisa/contexto.render_focos` a envia ao modelo que escreve as perguntas da pesquisa. Só temas
   de crítica viram foco (`escopo._focos_tema`, `tipo == "detrator"`). Saída do modelo com a frase
-  inteira ainda não conferida — sonda paga preparada.
+  inteira ainda não conferida. A sonda (29/11) não gerou nada: 0 temas com foco no nível empresa.
+  Causa provável, por leitura: o cache do catálogo grava `agrupamento_id` da loja, e o foco de empresa
+  lê só `agrupamento_id IS NULL`; na Carbel toda loja tem agrupamento. Não medido.
 - Conferir na tela: filtro de tema da aba Verbatins, lista "a voz" do Parecer, telas de Pesquisa
   (`_focos.html`, `confronto.html`). O PDF da seção 07 e o painel Top temas foram conferidos pelo
   Alexandre em 29/11.
