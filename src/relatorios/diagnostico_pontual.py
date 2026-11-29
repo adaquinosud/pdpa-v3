@@ -319,6 +319,11 @@ def montar_dados(
                 SimpleNamespace(nome=nm, slug=sl, ocorrencias=int(n), exemplo=exemplo)
             )
 
+        # Catálogo de rupturas (fatia 1c): a genérica conta e vai no pé da tabela do tipo.
+        from src.temas.tela_catalogo import generica_do_impresso
+
+        temas_generica = generica_do_impresso(s, empresa)
+
     # ─── Pilares (Lastro) + leituras destacadas por pilar ───────────────────
     # Builder editorial ÚNICO (Fatia 8, camada 2) — mesma fonte que o Resumo
     # Executivo. ``incluir_subs_data`` porque o Diagnóstico detalha subpilar a subpilar.
@@ -774,6 +779,7 @@ def montar_dados(
         "mapa_financeiro": mapa_financeiro,
         "planos_pilar": planos_pilar,
         "temas_por_tipo": temas_por_tipo,
+        "temas_generica": temas_generica,
         "lacunas_fase2": lacunas,
         # totais
         "tokens_in": tokens_in,

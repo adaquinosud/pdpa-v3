@@ -371,9 +371,15 @@ ordem desperdiça esforço.</p>
    07 · TEMAS RECORRENTES (cache temas · agrupados por tipo de verbatim)
    ═════════════════════════════════════════════════════════════════════════ #}
 {% if d.temas_por_tipo %}
+{% if d.temas_generica %}
+{{ M.titulo_secao('07', 'Temas Recorrentes',
+                  'O que os clientes falam. Cada comentário encaixado, por inteligência artificial,
+                   numa das linhas fixas do catálogo de rupturas, agrupados por tipo.') }}
+{% else %}
 {{ M.titulo_secao('07', 'Temas Recorrentes',
                   'O que os clientes falam. Padrões extraídos por inteligência artificial
                    dos verbatins coletados, agrupados por tipo.') }}
+{% endif %}
 
 {% for tipo, label, cor in _TIPOS %}
 {% if d.temas_por_tipo.get(tipo) %}
@@ -393,6 +399,7 @@ ordem desperdiça esforço.</p>
     {% endfor %}
   </tbody>
 </table>
+{% with g = d.temas_generica.get(tipo) if d.temas_generica else none, onde = "tabela" %}{% include "relatorios/_rodape_generica.html" %}{% endwith %}
 {% endif %}
 {% endfor %}
 {% endif %}

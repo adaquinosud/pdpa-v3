@@ -394,6 +394,7 @@
       {% else %}
       <div class="muted" style="margin-top:3.5mm">sem tema detrator com volume relevante.</div>
       {% endfor %}
+      {% with g = d.ato2_generica.detrator if d.ato2_generica else none, onde = "lista" %}{% include "relatorios/_rodape_generica.html" %}{% endwith %}
     </td>
     <td style="vertical-align:top;padding-left:6mm;width:50%">
       <div class="col-h" style="color:var(--bom)">Onde já encanta</div>
@@ -405,6 +406,7 @@
       {% else %}
       <div class="muted" style="margin-top:3.5mm">sem tema promotor com volume relevante.</div>
       {% endfor %}
+      {% with g = d.ato2_generica.promotor if d.ato2_generica else none, onde = "lista" %}{% include "relatorios/_rodape_generica.html" %}{% endwith %}
     </td>
   </tr></table>
 </div>

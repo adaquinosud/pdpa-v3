@@ -849,6 +849,7 @@ def montar_dados(
     from src.models.origem import OrigemAnalise
     from src.models.pesquisa import Pesquisa
     from src.pesquisa.confronto import gap_confronto
+    from src.temas.tela_catalogo import generica_do_impresso
     from src.ui import _explorar_casos, _explorar_quadro, _explorar_reputacao_ia
     from src.utils.db import db_session
 
@@ -857,6 +858,7 @@ def montar_dados(
         emp = s.get(Empresa, empresa_id)
         if emp is None:
             return None
+        ato2_generica = generica_do_impresso(s, emp)
         empresa_nome = emp.nome
         essencia = {"missao": emp.missao, "visao": emp.visao, "valores": emp.valores}
 
@@ -1217,6 +1219,8 @@ def montar_dados(
         # "A voz, em detalhe": temas dominantes por valência + citação mascarada.
         # Base = todas as fontes com texto (bate com a P5); rating-only não temiza.
         "ato2_voz": _temas_voz(s, empresa_id),
+        # Catálogo de rupturas (fatia 1c): a genérica nunca é eleita; vai no pé de cada coluna.
+        "ato2_generica": ato2_generica,
         "ato2c": {
             # ⚠️ A população é INSATISFEITOS, não "consumidores". Trocar infla a
             # alegação — e com fonte citada ao lado, infla com aparência de lastro.

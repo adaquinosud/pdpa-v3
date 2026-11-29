@@ -2178,9 +2178,19 @@ def _aba_temas(empresa_id, empresa_w):
         ags = s.query(Agrupamento).filter_by(empresa_id=empresa_id).order_by(Agrupamento.nome).all()
         agrupamentos = [SimpleNamespace(id=a.id, nome=a.nome) for a in ags]
         ag_filtro_nome = next((a.nome for a in agrupamentos if a.id == ag_filtro), None)
-        transversais = _carregar_transversais(s, empresa_id, agrupamento_id=ag_filtro)
-        top_subpilar, temas_resumo = _top_temas_por_subpilar(s, empresa_id, ag_filtro)
         corte = data_corte(empresa_id, s)
+        # Catálogo de rupturas (fatia 1c): a tela mostra todas as linhas dos dois lados. Os
+        # cruzamentos e as ações N5 não são refeitos com o catálogo ligado — não aparecem.
+        emp_cat = s.get(Empresa, empresa_id)
+        catalogo = None
+        if emp_cat is not None and emp_cat.temas_catalogo:
+            from src.temas.tela_catalogo import montar_tela
+
+            catalogo = montar_tela(s, empresa_id, ag_filtro, corte)
+            transversais, top_subpilar, temas_resumo = [], [], None
+        else:
+            transversais = _carregar_transversais(s, empresa_id, agrupamento_id=ag_filtro)
+            top_subpilar, temas_resumo = _top_temas_por_subpilar(s, empresa_id, ag_filtro)
         n_cruz = (
             s.query(func.count(TemaCruzamento.id))
             .filter(TemaCruzamento.empresa_id == empresa_id)
@@ -2264,7 +2274,12 @@ def _aba_temas(empresa_id, empresa_w):
         "transversais": transversais,
         "agrupamento_filtrado": ag_filtro_nome,
         "top_subpilar": top_subpilar,
-        "totais": {"temas": temas_resumo["mostrados"], "cruzamentos": n_cruz, "acoes": n_acoes},
+        "catalogo": catalogo,
+        "totais": {
+            "temas": temas_resumo["mostrados"] if temas_resumo else 0,
+            "cruzamentos": n_cruz,
+            "acoes": n_acoes,
+        },
         "temas_banner": temas_resumo,
         "temas_em_anomalia": temas_em_anomalia,
         "temas_quadrante": temas_quadrante,
