@@ -188,3 +188,38 @@ def test_diff_emergencia_com_anti_relabel(client_loyall, db_session):
     assert not any("tema novo: pinga" in c for c in chaves)
     assert not any("demora no atendimento" in c for c in chaves)
     assert any("tema sumiu: demora" in c for c in chaves)
+
+
+def test_diff_na_virada_para_o_catalogo_nao_dispara(client_loyall, db_session):
+    """Virada para o catálogo de rupturas: a foto anterior tem temas agrupados, a atual tem as
+    linhas. Nada "nasceu" nem "sumiu" — mudou a régua. Sem anomalia nesse par; no par seguinte
+    (catálogo × catálogo) a comparação volta a valer."""
+    from src.temas.catalogo import LINHAS
+    from src.temas.slug import slugify
+
+    e, a, loc, f = _ctx(client_loyall, "vir")
+    linha = next(t for _c, s, l_, t in LINHAS if s == "D1" and l_ == "quebra")
+    outra = next(t for _c, s, l_, t in LINHAS if s == "Pa1" and l_ == "quebra")
+
+    def _snap(per, label, vol):
+        db_session.add(
+            TemaSnapshot(
+                empresa_id=e["id"],
+                periodo=per,
+                tema_slug=slugify(label),
+                tema_label=label,
+                agrupamento_id=None,
+                volume=vol,
+                detrator=vol,
+            )
+        )
+
+    _snap("2026-01", "demora no telefone", 20)  # régua antiga
+    _snap("2026-02", linha, 20)  # régua nova
+    _snap("2026-02", outra, 9)
+    _snap("2026-03", linha, 20)  # "outra" some no mês seguinte, com volume material
+    db_session.commit()
+
+    assert _detectar_diff(e["id"], "2026-02", "2026-01", db_session) == []  # troca de régua
+    chaves = [x["chave"] for x in _detectar_diff(e["id"], "2026-03", "2026-02", db_session)]
+    assert chaves == [f"tema sumiu: {outra}"]  # catálogo × catálogo volta a comparar

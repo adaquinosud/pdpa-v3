@@ -2003,6 +2003,93 @@ def _register_cli_commands(app: Flask) -> None:
         click.echo("FICA FORA (não está no número acima): " + "; ".join(r["cobertura"]["fora"]))
 
     # ── Bloco 8 / Diagnóstico CP-B1: flask diagnostico-gerar (gasta Sonnet) ──
+    @app.cli.command("temas-virada-catalogo")
+    @click.option("--empresa", "empresa_arg", required=True, help="ID ou nome da empresa.")
+    @click.option(
+        "--executar",
+        is_flag=True,
+        default=False,
+        help="Faz a virada (PAGA). Sem a flag: só simula — conta e mede tokens, grátis.",
+    )
+    @click.option(
+        "--limite-usd",
+        type=float,
+        default=None,
+        help="Obrigatório com --executar: teto do gasto MEDIDO de reclassificação + encaixe.",
+    )
+    def temas_virada_catalogo(empresa_arg, executar, limite_usd):
+        """Vira a empresa para o catálogo de rupturas (uma vez): reclassifica com o prompt atual
+        (um por vez, com trava de cache e de gasto), liga a chave, inativa os temas agrupados,
+        encaixa nas linhas e roda a pós-coleta. Sem --executar, só mostra quanto custaria."""
+        from src.models.empresa import Empresa
+        from src.temas import virada as V
+        from src.utils.db import db_session as _db_session
+
+        with _db_session() as s:
+            try:
+                emp = s.get(Empresa, int(empresa_arg))
+            except ValueError:
+                emp = s.query(Empresa).filter_by(nome=empresa_arg).first()
+            if emp is None:
+                click.echo(f"empresa {empresa_arg!r} não encontrada", err=True)
+                raise SystemExit(1)
+            empresa_id, nome = emp.id, emp.nome
+
+        def rs(usd):
+            return f"R$ {usd * V.CAMBIO:.2f}".replace(".", ",")
+
+        if not executar:
+            m = V.simular(empresa_id)
+            click.echo(
+                f"[virada] {nome!r} (id={empresa_id}) · SIMULAÇÃO, nada é chamado nem gravado"
+                + (" · ATENÇÃO: a chave do catálogo JÁ está ligada" if m["ja_virou"] else "")
+            )
+            click.echo(
+                f"  reclassificar {m['reclassificar']} comentários, um por vez · prompt fixo "
+                f"{m['prompt_fixo_tokens']} tokens · textos {m['texto_tokens']} tokens (medidos) · "
+                f"previsto {rs(m['reclass_usd'])} (prompt lido do cache) · teto "
+                f"{rs(m['reclass_teto_usd'])} (sem cache — a trava para antes)"
+            )
+            click.echo(
+                f"  encaixar {m['encaixar']} comentários em {m['encaixe_lotes']} lotes (pela "
+                f"posição de HOJE) · previsto {rs(m['encaixe_usd'])} · teto "
+                f"{rs(m['encaixe_teto_usd'])}"
+            )
+            click.echo(
+                "  depois: pós-coleta completa (leituras, sugestões, anomalias, relatórios) — "
+                "custo próprio no odômetro; medido em 29/11: previsto R$ 9,89, teto R$ 19,59"
+            )
+            return
+        if limite_usd is None:
+            click.echo("ERRO: --executar exige --limite-usd (teto do gasto medido).", err=True)
+            raise SystemExit(1)
+
+        def progresso(etapa, k, n, usd):
+            if k % 50 == 0 or k == n:
+                click.echo(f"  {etapa}: {k}/{n} · gasto medido {rs(usd)}")
+
+        click.echo(f"[virada] {nome!r} (id={empresa_id}) · EXECUTANDO · limite {rs(limite_usd)}")
+        try:
+            res = V.executar(empresa_id, limite_usd=limite_usd, progresso=progresso)
+        except V.ViradaParada as exc:
+            click.echo(f"[virada] PAROU: {exc}", err=True)
+            raise SystemExit(2)
+        rc, enc = res["reclassificacao"], res.get("encaixe", {})
+        click.echo(
+            f"[virada] reclassificados {rc['feitos']} (mudaram {rc['mudaram']}, falhas "
+            f"{rc['falhas']}) · temas agrupados inativados {res.get('temas_inativados')} · "
+            f"encaixados {enc.get('encaixados')} (genéricos {enc.get('genericos')}, sem assunto "
+            f"{enc.get('sem_assunto')}, não cabe {enc.get('nao_cabe')}, inválidos "
+            f"{enc.get('invalidos')}) · gasto medido {rs(res['usd_medido'])}"
+        )
+        pc = res.get("pos_coleta")
+        if pc is not None:
+            click.echo(
+                f"[virada] pós-coleta: leituras {pc.diagnostico_gerados} · sugestões "
+                f"{pc.sugestoes_geradas} · anomalias {pc.anomalias} · custo estimado+medido "
+                f"US$ {pc.custo_estimado_usd}"
+            )
+
     @app.cli.command("diagnostico-gerar")
     @click.option("--empresa", "empresa_arg", required=True, help="ID ou nome da empresa.")
     @click.option(

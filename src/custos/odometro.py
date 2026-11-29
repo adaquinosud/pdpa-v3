@@ -41,6 +41,20 @@ class Odometro:
             }
         )
 
+    def medido_usd(self, componente: str, usd: float, base: str) -> None:
+        """Custo MEDIDO que chega já em USD (ex.: soma do ``custo_usd`` do classificador, que
+        vem do ``usage`` da API com o preço do cache). ``base`` diz de onde veio."""
+        if not usd:
+            return
+        self.partes.append(
+            {
+                "componente": componente,
+                "natureza": "medido",
+                "usd": round(float(usd), 6),
+                "base": base,
+            }
+        )
+
     def estimado(self, componente: str, usd: float, base: str) -> None:
         if not usd:
             return

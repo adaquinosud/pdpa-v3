@@ -357,6 +357,16 @@ def _mencoes_no_mes(empresa_id: int, mes: str, s) -> Dict[str, int]:
     return out
 
 
+def _foto_do_catalogo(foto: Dict[str, Any]) -> bool:
+    """A foto do período tem temas do catálogo de rupturas (o slug da foto vem do nome do tema,
+    que no catálogo é o texto da linha)?"""
+    from src.temas.catalogo import LINHAS
+    from src.temas.slug import slugify
+
+    slugs = {slugify(t) for _c, _s, _l, t in LINHAS}
+    return any(slug in slugs for slug in foto)
+
+
 def _detectar_diff(empresa_id: int, atual: str, anterior: str, s) -> List[Dict[str, Any]]:
     """Emergência/sumiço de tema (slug + anti-relabel cosine) entre 2 snapshots. Emergência só
     com o piso do trend em menções NO MÊS: nome novo sem menção no mês é rótulo, não nascimento."""
@@ -377,6 +387,11 @@ def _detectar_diff(empresa_id: int, atual: str, anterior: str, s) -> List[Dict[s
     cur = _company(atual)
     prev = _company(anterior)
     if not prev:
+        return []
+    if _foto_do_catalogo(cur) != _foto_do_catalogo(prev):
+        # Troca de régua (virada para o catálogo de rupturas): as linhas não "nasceram" e os
+        # temas agrupados não "sumiram" — mudou o nome de tudo de uma vez. Sem comparação
+        # neste par de períodos; o próximo já compara linha com linha.
         return []
     prev_centroides = [r.centroide for r in prev.values() if r.centroide]
 

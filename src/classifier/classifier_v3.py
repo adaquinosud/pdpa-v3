@@ -159,6 +159,10 @@ class ResultadoClassificacao:
     # validação contra a jornada da empresa fica na camada de escrita (pós-coleta).
     etapa: Optional[str] = None
     etapa_confianca: Optional[float] = None
+    # Custo em USD da classificação (Haiku + escalada Sonnet), com o preço do cache, como já
+    # calculado para ``classifier_metrics``. Quem paga em série (ex.: a virada do catálogo)
+    # soma isto para a trava de gasto. Não inclui rerolls de parse que falharam.
+    custo_usd: float = 0.0
 
 
 # ── Singletons em memória ────────────────────────────────────────────────
@@ -878,6 +882,7 @@ def _fallback_parse_sonnet(
         latencia_ms=lat_sonnet,
         texto_hash=texto_hash,
     )
+    resultado_sonnet.custo_usd = custo_haiku + custo_sonnet
     return resultado_sonnet
 
 
@@ -1045,4 +1050,5 @@ def classificar(
             texto_hash=texto_hash,
         )
 
+    resultado_final.custo_usd = custo_haiku + custo_sonnet
     return resultado_final
