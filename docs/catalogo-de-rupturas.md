@@ -12,6 +12,34 @@ Rascunho escrito em 26/11/2026, a pedido do Alexandre. É o capítulo 18 que o r
 
 **Material que falta cruzar.** A biblioteca de 96 frases do Alexandre (11/10/2026, "Biblioteca de frases — avaliador de documentos") não está neste painel. São oito frases por subpilar, doze de doze, e o rupturas-o-lado-de-fora.md registra que boa parte delas já é ruptura vista do avesso. Virar aquilo para a voz do cliente é redação, não invenção. Antes de qualquer uso em produção, as 96 precisam ser abertas pelo Code e cruzadas com as linhas abaixo, para achar o que falta aqui e podar o que não viaja, como as 87 marcas foram podadas.
 
+**Estado em 28/11/2026.** 84 linhas (49 de quebra, 35 de cumprimento), aprovadas pelo Alexandre depois das medições 6 a 9 e do teste das regras do classificador. Mudanças desde as 91 de 27/11:
+
+- apagadas (7): P2 «Você teve que voltar mais de uma vez pela mesma coisa.»; D1 «Você ficou esperando uma resposta que não veio.»; Pa1 «O que te ofereceram servia a eles, não a você.»; Pa1 «Alguém assumiu o seu problema como se fosse dele.»; Pa1 «Quem te atendeu resolveu com você, sem te passar para outra pessoa.»; A1 «Você teve que justificar a escolha para alguém.»; A2 «Você saiu de lá entendendo melhor do que quando chegou.» (zero falso: a primeira linha de cumprimento de A2 diz a mesma coisa);
+- texto novo (5): D1 «Você conseguiu o que precisava pelo caminho mais fácil para você.»; D2 «Você foi mandado de um lugar para outro com o seu problema e ninguém assumiu.»; Pa2 «Quando você precisou de uma folga, virou exceção difícil. Quando eles precisaram, virou compreensão.»; Pa2 «O que eles economizaram com você nunca chegou até você.»; Pa2 «O que eles economizaram com você chegou até você.»;
+- movida (1): «Entregaram antes do prazo que tinham dado.» sai de P2 e vai para D2 (prazo é Eficácia, decisão de 28/11).
+
+**O classificador segue as mesmas fronteiras.** Desde 28/11 o prompt do classificador (v3.4, `src/classifier/prompts/classifier_v3_prompt.md`) tem quatro regras alinhadas a este catálogo: o nome de funcionário decide o tipo e não o subpilar; estar no lugar é Pa1 e chegar de fora é D1 (espera sem canal citado é presencial); não conseguir falar é D1 e não receber notícia é D2; prazo e horário descumpridos são D2. Quem decide posição e tipo é o classificador; o encaixe não contesta (decisão do Alexandre, 28/11).
+
+**Código fixo por linha.** Na construção, cada linha tem um código que nunca muda e nunca é reaproveitado. Linha apagada deixa buraco na numeração; linha nova pega código novo. Reaproveitar código faria uma linha nova herdar o histórico de outra.
+
+**O encaixe (aprovado em 28/11, ainda não construído).** O comentário chega com a posição e o tipo dados pelo classificador; o encaixe recebe só as linhas daquela posição e daquele lado (promotor → cumprimento, detrator → quebra; conversível e inativo ficam fora) e devolve um código. Texto do prompt, como rodou no teste de 28/11:
+
+> Você encaixa comentários de clientes numa LISTA FIXA de linhas. Cada linha descreve, na voz do cliente, uma forma de uma expectativa ser quebrada ou cumprida. Cada comentário vem com id e texto.
+>
+> Linhas (código · linha): {as linhas da posição e do lado}
+>
+> Para cada comentário, escolha UM destino:
+> - o código da linha que descreve o que o comentário conta. A linha que descreve o que aconteceu tem prioridade, mesmo quando o comentário também diz "ótimo atendimento" ou "péssimo atendimento";
+> - a linha genérica só quando nenhuma outra linha descreve o comentário;
+> - "sem_assunto" só quando o comentário não fala do atendimento nem do que aconteceu ("recomendo", "ótimo", "nota 10");
+> - "nao_cabe" quando o comentário conta o que aconteceu, mas nenhuma linha descreve isso. Não force.
+>
+> Responda só com JSON, sem texto fora dele.
+
+A resposta com o texto da linha no lugar do código é aceita como o código dela (na medição 9, as 80 respostas inválidas eram isso).
+
+**Em aberto (decisão do Alexandre):** onde a linha genérica de elogio fica na tela (item 7 do painel); se Pa1 ganha uma linha para espera simples na loja (hoje só há "Tinha gente disponível e nenhuma delas veio até você", e a espera simples cai na genérica).
+
 ## A forma
 
 Quatro partes, do rupturas-o-lado-de-fora.md:
@@ -65,13 +93,11 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 - O que chegou não era o que tinham te mostrado.
 - Você aceitou assim mesmo, sem reclamar, porque reclamar daria mais trabalho.
 - Veio com algo faltando e você só percebeu depois.
-- Você teve que voltar mais de uma vez pela mesma coisa.
 
 **Como ela é cumprida**
 
 - O que chegou estava do jeito que tinham mostrado.
 - Ficou pronto de primeira, sem você precisar voltar.
-- Entregaram antes do prazo que tinham dado.
 
 **Pergunta.** Contrato: da última entrega, o que você aceitou assim mesmo, sem reclamar? Consumo: da última vez que você usou, o que você aceitou assim mesmo, sem reclamar?
 
@@ -105,13 +131,12 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 - Você tentou falar com eles sem estar lá e não chegou em ninguém.
 - Você tentou por mais de um caminho e nenhum funcionou.
 - Você mandou mensagem e ninguém respondeu.
-- Você ficou esperando uma resposta que não veio.
 
 **Como ela é cumprida**
 
 - Você conseguiu falar com alguém sem precisar ir até lá.
 - Alguém te respondeu no mesmo dia.
-- Você resolveu pelo caminho que era mais fácil para você.
+- Você conseguiu o que precisava pelo caminho mais fácil para você.
 
 **Pergunta.** Da última vez que você precisou falar com uma pessoa, conseguiu?
 
@@ -123,7 +148,7 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 
 - O seu problema foi respondido, mas não foi resolvido.
 - Você contou a mesma história para três pessoas diferentes.
-- Você foi mandado de um lugar para outro e ninguém assumiu.
+- Você foi mandado de um lugar para outro com o seu problema e ninguém assumiu.
 - Voltou a acontecer depois de te dizerem que estava resolvido.
 - Levaram mais tempo do que tinham dito.
 - Ninguém te deu notícia enquanto o seu problema estava com eles.
@@ -133,6 +158,7 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 - Deu errado e alguém resolveu sem você precisar insistir.
 - A primeira pessoa que te atendeu resolveu.
 - Resolveram e te avisaram que estava resolvido.
+- Entregaram antes do prazo que tinham dado.
 
 **Pergunta.** O seu último problema foi resolvido, ou só respondido?
 
@@ -167,16 +193,13 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 - Tinha gente disponível e nenhuma delas veio até você.
 - Você teve a sensação de pedir um favor por algo que ia pagar.
 - O interesse por você mudou quando ficou claro quanto você ia gastar.
-- O que te ofereceram servia a eles, não a você.
 - Você foi mandado para outra pessoa em vez de ser atendido por quem estava na sua frente.
 - Você foi mal atendido.
 
 **Como ela é cumprida**
 
 - Alguém fez mais do que precisava fazer por você.
-- Alguém assumiu o seu problema como se fosse dele.
 - Você foi tratado como pessoa, não como mais um da fila.
-- Quem te atendeu resolveu com você, sem te passar para outra pessoa.
 - Você foi bem atendido.
 
 **Pergunta.** Contrato: quando você escala, quem responde, e o que dizem de fato? Consumo: você já teve que explicar por que aquilo era urgente para você?
@@ -189,14 +212,14 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 
 - Você deixou de pedir algo, por achar que a resposta seria não.
 - Toda flexibilidade vem de um lado só, e é sempre o seu.
-- Quando você precisou de prazo, virou aditivo. Quando eles precisaram, virou compreensão.
-- A eficiência que eles ganharam na sua conta nunca chegou até você.
+- Quando você precisou de uma folga, virou exceção difícil. Quando eles precisaram, virou compreensão.
+- O que eles economizaram com você nunca chegou até você.
 
 **Como ela é cumprida**
 
 - Você pediu uma exceção e conseguiu, sem que isso te custasse depois.
 - Eles cederam em algo sem você ter que negociar.
-- O que eles ganharam na sua conta chegou até você.
+- O que eles economizaram com você chegou até você.
 
 **Pergunta.** O que você deixou de pedir, por achar que a resposta seria não?
 
@@ -230,7 +253,6 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 - Você hesitou quando te perguntaram por que escolheu eles.
 - Você deixou de recomendar para não se comprometer.
 - Você se arrependeu da escolha e não contou para ninguém.
-- Você teve que justificar a escolha para alguém.
 
 **Como ela é cumprida**
 
@@ -254,7 +276,6 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 **Como ela é cumprida**
 
 - Te explicaram algo que você ainda não sabia.
-- Você saiu de lá entendendo melhor do que quando chegou.
 - Alguém te ensinou sem você ter perguntado.
 
 **Pergunta.** Quando foi a última vez que eles te explicaram algo que você já não sabia?
