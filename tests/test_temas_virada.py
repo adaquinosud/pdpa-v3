@@ -145,6 +145,33 @@ def test_virada_completa(client_loyall, db_session, monkeypatch):
     assert partes["encaixe_catalogo"]["tokens_in"] == 800
 
 
+def test_virada_recalcula_a_serie_mensal(client_loyall, db_session, monkeypatch):
+    """A série gravada antes da virada fica velha: o incremental só refaz mês com coleta nova
+    ou reclassificação manual, e a virada não marca nenhuma das duas (29/11)."""
+    from src.anomalias.ratios import recomputar_ratios_mensais
+    from src.models.anomalia import RatioMensal
+
+    eid, fid, lid = _empresa(client_loyall, "serie")
+    _verb(db_session, eid, fid, lid, "fiquei uma hora esperando na loja")
+    _verb(db_session, eid, fid, lid, "não atendem o telefone")
+    recomputar_ratios_mensais(eid)  # série de antes: os dois em D1
+
+    def _serie():
+        db_session.expire_all()
+        return {
+            r.subpilar: r.detrator for r in db_session.query(RatioMensal).filter_by(empresa_id=eid)
+        }
+
+    assert _serie() == {"D1": 2}
+    _classificador(monkeypatch, 0.002, {"fiquei uma hora esperando na loja": ("Pa1", "detrator")})
+    _cliente_encaixe(monkeypatch, {})
+
+    res = V.executar(eid, limite_usd=1.0, rodar_pos_coleta=False)
+
+    assert _serie() == {"D1": 1, "Pa1": 1}
+    assert res["ratios_mensais"] > 0
+
+
 def test_trava_de_cache_para_sem_ligar_a_chave_e_retoma(client_loyall, db_session, monkeypatch):
     eid, fid, lid = _empresa(client_loyall, "cache")
     for i in range(7):

@@ -5,7 +5,10 @@ Ordem (cada passo retoma de onde parou se for interrompido):
      anterior — UM POR VEZ (não em lote: o lote não para no meio), com duas travas: para se o
      cache do prompt não estiver sendo lido, e para quando o gasto MEDIDO chega ao limite;
   2. só com a reclassificação completa: liga a chave ``temas_catalogo`` e inativa (não apaga)
-     os temas do agrupamento antigo — fora os criados à mão e os declarados em pesquisa;
+     os temas do agrupamento antigo — fora os criados à mão e os declarados em pesquisa — e
+     recalcula INTEIRA a série mensal de ratios (``ratios_mensais``): o incremental da
+     pós-coleta só refaz mês com coleta nova ou reclassificação manual (``reclassificado_em``),
+     e a virada não marca nenhuma das duas (29/11: 364 de 833 células ficaram velhas);
   3. encaixa os comentários nas linhas (``encaixe.encaixar_empresa``);
   4. roda a pós-coleta completa (temas pelo catálogo, anomalias com a trava da troca de régua,
      leituras, sugestões, relatórios) — o custo dela vai ao odômetro pela própria pós-coleta.
@@ -276,6 +279,9 @@ def executar(
         with db_session() as s:
             s.get(Empresa, empresa_id).temas_catalogo = True
         res["temas_inativados"] = _inativar_temas_agrupados(empresa_id)
+        from src.anomalias.ratios import recomputar_ratios_mensais
+
+        res["ratios_mensais"] = recomputar_ratios_mensais(empresa_id, full=True)
         if rc["usd"] >= limite_usd:
             raise ViradaParada("limite de gasto atingido antes do encaixe; a chave está ligada")
         enc = encaixar_empresa(empresa_id)
