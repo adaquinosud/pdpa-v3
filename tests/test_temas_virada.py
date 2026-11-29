@@ -195,3 +195,29 @@ def test_comando_simula_por_padrao_e_exige_limite_para_executar(
     assert r2.exit_code == 1 and "exige --limite-usd" in r2.output
     db_session.expire_all()
     assert db_session.get(Empresa, eid).temas_catalogo is False
+
+
+def test_comando_simula_numa_thread_sem_requisicao(client_loyall, db_session, monkeypatch):
+    """O comando roda no Shell, sem requisição aberta: o fixture client_loyall deixa uma aberta
+    e esconderia erro de contexto (lição de 21/11). Roda numa thread nova."""
+    import threading
+
+    from flask import current_app
+
+    eid, fid, lid = _empresa(client_loyall, "thr")
+    _verb(db_session, eid, fid, lid, "não atendem o telefone")
+    _cliente_encaixe(monkeypatch, {})
+    app = current_app._get_current_object()
+    saida = {}
+
+    def _roda():
+        with app.app_context():
+            saida["r"] = app.test_cli_runner().invoke(
+                args=["temas-virada-catalogo", "--empresa", str(eid)]
+            )
+
+    t = threading.Thread(target=_roda)
+    t.start()
+    t.join()
+    assert saida["r"].exit_code == 0, saida["r"].output
+    assert "SIMULAÇÃO" in saida["r"].output
