@@ -157,6 +157,53 @@ def test_executar_pula_abaixo_do_limiar(client_loyall, db_session, monkeypatch):
     assert linha.cauda_executou is False and linha.usd_estimado > 0 and linha.usd_medido == 0
 
 
+def test_cauda_pulada_refaz_so_a_leitura_desatualizada(client_loyall, db_session, monkeypatch):
+    """A cabeça classificou o novo e a cauda pulou: a leitura que JÁ existia e divergiu é
+    refeita (senão trava o impresso até a próxima cauda); a posição sem leitura não ganha a
+    primeira aqui (é da cauda); o custo vai ao odômetro."""
+    import json
+
+    from src.diagnostico.leituras import subpilares_stale
+    from src.models.custo_execucao import CustoExecucao
+    from src.models.diagnostico import LeituraDiagnostico
+
+    e, a, loc, f = _ctx(client_loyall, "refaz")
+    _verb(db_session, e["id"], f["id"], loc["id"], "ninguém atende o telefone", subpilar="D1")
+    _verb(db_session, e["id"], f["id"], loc["id"], "veio com defeito", subpilar="P2")
+    db_session.add(
+        LeituraDiagnostico(
+            empresa_id=e["id"], subpilar="D1", leitura="velha", acao="a", dados_hash="base_antiga"
+        )
+    )
+    db_session.commit()
+    assert subpilares_stale(db_session, e["id"]) == ["D1"]
+
+    monkeypatch.setattr(
+        "src.temas.pos_coleta.classificar_pendentes",
+        lambda *a, **k: {"classificados": 1, "falhas": 0},
+    )
+    monkeypatch.setattr(
+        "src.temas.pos_coleta._classificar_casos_ra", lambda *a, **k: {"in": 0, "out": 0}
+    )
+    gerados = []
+
+    def _sonnet(payload, **k):
+        gerados.append(payload["subpilar"])
+        return {"leitura": "nova", "acao": "b", "_in": 1000, "_out": 200}
+
+    monkeypatch.setattr("src.anomalias.editorial._chamar_sonnet", _sonnet)
+    r = executar_pos_coleta(e["id"], limiar=50)
+
+    assert r.executou is False and gerados == ["D1"] and r.diagnostico_gerados == 1
+    db_session.expire_all()
+    assert subpilares_stale(db_session, e["id"]) == []  # destravou o impresso
+    lts = db_session.query(LeituraDiagnostico).filter_by(empresa_id=e["id"]).all()
+    assert [(x.subpilar, x.leitura) for x in lts] == [("D1", "nova")]  # P2 sem leitura: cauda
+    (linha,) = db_session.query(CustoExecucao).filter_by(empresa_id=e["id"]).all()
+    partes = {p["componente"]: p for p in json.loads(linha.partes_json)}
+    assert partes["leituras_diagnosticas"]["tokens_in"] == 1000 and linha.usd_medido > 0
+
+
 def test_executar_roda_com_force_e_encadeia(client_loyall, db_session, monkeypatch):
     e, a, loc, f = _ctx(client_loyall, "run")
     _verb(db_session, e["id"], f["id"], loc["id"], "novo")  # 1 novo, abaixo do limiar

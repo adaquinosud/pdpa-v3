@@ -366,6 +366,37 @@ def _lock_empresa(empresa_id: int):
             conn.close()
 
 
+def _refazer_leituras_desatualizadas(empresa_id: int, od) -> Dict[str, int]:
+    """Refaz SÓ as leituras de diagnóstico que já existem e divergem do dado vivo, no escopo
+    empresa e em cada loja qualificada (os escopos que a cauda gera). Leitura stale trava o
+    impresso (``relatorios/gates.bloquear_se_stale``); sem isto, o comentário que a cabeça
+    classifica deixa o PDF travado até a próxima cauda. Escopo sem leitura fica para a cauda
+    (a primeira geração é dela). Custo no odômetro, na mesma etiqueta da cauda."""
+    from src.diagnostico.leituras import (
+        gerar_e_persistir_diagnostico,
+        lojas_qualificadas,
+        subpilares_stale,
+    )
+    from src.utils.db import db_session
+
+    with db_session() as s:
+        alvos = {
+            lid: subpilares_stale(s, empresa_id, None, lid)
+            for lid in [None] + list(lojas_qualificadas(s, empresa_id))
+        }
+    m = {"empresa": 0, "loja": 0}
+    for lid, subs in alvos.items():
+        if not subs:
+            continue
+        md = gerar_e_persistir_diagnostico(
+            empresa_id, None, skip_unchanged=True, local_id=lid, subpilares=set(subs)
+        )
+        m["empresa" if lid is None else "loja"] += md["gerados"]
+        etiqueta = "leituras_diagnosticas" if lid is None else "leituras_diagnosticas_loja"
+        od.medido(etiqueta, md["in"], md["out"])
+    return m
+
+
 def _marcar_pos_coleta_status(empresa_id, status, pendencias=None, *, agora=None, motivo=None):
     """Persiste o estado do pós-coleta na empresa (p/ o watchdog + banner admin).
 
@@ -1035,6 +1066,11 @@ def executar_pos_coleta(
     # ── GATE DA CAUDA — só o caro. Não olha subpilar_null/desfecho_null (na cabeça) ──
     pendente = contar_pendente_cauda(empresa_id)
     if not force and pendente < lim:
+        # A cabeça mudou contagens: a leitura de diagnóstico de cada posição atingida fica
+        # desatualizada e TRAVA o impresso até a cauda rodar (dias, com poucos novos/dia).
+        # Refaz aqui só as leituras que já existem e divergem — nunca a primeira geração.
+        mr = _refazer_leituras_desatualizadas(empresa_id, od)
+        r.diagnostico_gerados, r.loja_diag_gerados = mr["empresa"], mr["loja"]
         r.motivo_skip = f"cauda pulada (pendente {pendente} < {lim}) — cabeça processou o novo"
         r.custo_estimado_usd = round(od.total, 4)
         od.gravar(empresa_id, "pos_coleta", cauda_executou=False)
