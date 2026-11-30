@@ -49,7 +49,20 @@ def _linhas_do_documento():
 
 def test_catalogo_do_codigo_bate_com_o_documento():
     assert [(s, l_, t) for _c, s, l_, t in LINHAS] == _linhas_do_documento()
-    assert len(LINHAS) == 84 and sum(l_ == "quebra" for _c, _s, l_, _t in LINHAS) == 49
+    assert len(LINHAS) == 85 and sum(l_ == "quebra" for _c, _s, l_, _t in LINHAS) == 51
+
+
+def test_codigo_aposentado_nao_volta():
+    """30/11: Pa1-Q2 e A3-C3 saíram. Nenhum código aposentado volta ao catálogo, nem o texto
+    dele, e a linha nova da espera tem código novo (não herda o histórico da antiga)."""
+    from src.temas.catalogo import APOSENTADOS, TEXTO
+
+    assert set(APOSENTADOS) == {"Pa1-Q2", "A3-C3"}
+    assert not set(APOSENTADOS) & set(TEXTO)
+    assert not set(APOSENTADOS.values()) & set(TEXTO.values())
+    assert TEXTO["Pa1-Q7"] == "Você esperou para ser atendido mesmo estando lá."
+    assert [c for c, _t in linhas_para("Pa2", "detrator")][-2:] == ["Pa2-Q5", "Pa2-Q6"]
+    assert [c for c, _t in linhas_para("A3", "promotor")] == ["A3-C1", "A3-C2"]
 
 
 def test_codigos_unicos_e_genericas_so_em_empatia():
@@ -199,13 +212,118 @@ def test_reclassificar_zera_destino_e_o_encaixe_troca_o_vinculo(client_loyall, d
     v.tipo = "detrator"  # mesmo valor: não zera de novo nem quebra
     db_session.commit()
 
-    cli2, _ch2 = _cliente({a: "Pa1-Q2"})
+    cli2, _ch2 = _cliente({a: "Pa1-Q7"})
     encaixar_empresa(eid, cliente=cli2)
     db_session.expire_all()
     links = db_session.query(VerbatimTema).filter_by(verbatim_id=a, origem="catalogo").all()
     assert [db_session.get(Tema, x.tema_id).codigo for x in links] == [
-        "Pa1-Q2"
+        "Pa1-Q7"
     ]  # trocou, não somou
+
+
+def test_reabrir_baldes_devolve_a_posicao_inteira_e_aposenta_o_tema(client_loyall, db_session):
+    """Troca de linhas (30/11): o balde inteiro volta à fila (linha, genérica, não cabe, sem
+    assunto), os vínculos de catálogo saem, o tema do código aposentado fica inativo (não apaga);
+    outras posições e outros tipos não mexem. Depois, o encaixe usa as linhas atuais."""
+    from src.temas.encaixe import reabrir_baldes
+
+    eid, fid, lid = _empresa(client_loyall, db_session, "reab")
+    q = _verb(db_session, eid, fid, lid, "ninguém veio me atender na loja", "Pa1", "detrator")
+    g = _verb(db_session, eid, fid, lid, "atendimento péssimo", "Pa1", "detrator")
+    n = _verb(db_session, eid, fid, lid, "devolução demorou", "Pa2", "detrator")
+    elogio = _verb(db_session, eid, fid, lid, "me trataram bem", "Pa1", "promotor")
+    outra = _verb(db_session, eid, fid, lid, "ninguém atende o telefone", "D1", "detrator")
+    velho = Tema(
+        empresa_id=eid,
+        nome="Tinha gente disponível e nenhuma delas veio até você.",
+        slug="pa1-q2",
+        codigo="Pa1-Q2",
+        subpilar="Pa1",
+        lado="quebra",
+    )
+    db_session.add(velho)
+    db_session.commit()
+    db_session.add(VerbatimTema(verbatim_id=q, tema_id=velho.id, confianca=1.0, origem="catalogo"))
+    for vid, dest in (
+        (q, "Pa1-Q2"),
+        (g, "Pa1-Q6"),
+        (n, NAO_CABE),
+        (elogio, "Pa1-C3"),
+        (outra, "D1-Q1"),
+    ):
+        db_session.get(Verbatim, vid).catalogo_destino = dest
+    db_session.commit()
+
+    r = reabrir_baldes(eid, [("Pa1", "detrator"), ("Pa2", "detrator")])
+
+    assert r == {"reabertos": 3, "temas_inativados": 1}
+    db_session.expire_all()
+    destino = {
+        v.id: v.catalogo_destino for v in db_session.query(Verbatim).filter_by(empresa_id=eid)
+    }
+    assert destino == {q: None, g: None, n: None, elogio: "Pa1-C3", outra: "D1-Q1"}
+    assert db_session.get(Tema, velho.id).ativo is False
+    assert db_session.get(Tema, velho.id).nome.startswith("Tinha gente")  # histórico fica
+    assert db_session.query(VerbatimTema).filter_by(tema_id=velho.id).count() == 0
+
+    cli, chamadas = _cliente({q: "Pa1-Q7", g: "Pa1-Q6", n: "Pa2-Q5"})
+    m = encaixar_empresa(eid, cliente=cli)
+    assert m["encaixados"] == 3
+    assert all("Pa1-Q2" not in sis and "Pa1-Q7 ·" in sis for sis, ids in chamadas if q in ids)
+    db_session.expire_all()
+    assert db_session.get(Verbatim, n).catalogo_destino == "Pa2-Q5"
+    assert db_session.get(Tema, velho.id).ativo is False  # o encaixe não reativa o aposentado
+
+
+def test_comando_de_troca_simula_e_executa(client_loyall, db_session, app, monkeypatch):
+    """O comando inteiro, numa thread nova (sem a requisição aberta do client_loyall): sem
+    --executar não grava; com ele reabre, encaixa nas linhas atuais, grava o custo no odômetro
+    e chama a pós-coleta forçada."""
+    import threading
+
+    from src.models.custo_execucao import CustoExecucao
+    from src.temas.pos_coleta import ResumoPosColeta
+
+    eid, fid, lid = _empresa(client_loyall, db_session, "cmd", catalogo=True)
+    q = _verb(db_session, eid, fid, lid, "esperei na loja e ninguém veio", "Pa1", "detrator")
+    db_session.get(Verbatim, q).catalogo_destino = "Pa1-Q2"
+    db_session.commit()
+    cli, _ch = _cliente({q: "Pa1-Q7"})
+    monkeypatch.setattr("src.classifier.classifier_v3._get_client", lambda: cli)
+    forcados = []
+
+    def _pc(empresa_id, **k):
+        forcados.append((empresa_id, k.get("force")))
+        r = ResumoPosColeta(empresa_id=empresa_id)
+        r.executou = True
+        return r
+
+    monkeypatch.setattr("src.temas.pos_coleta.executar_pos_coleta", _pc)
+
+    def _rodar(args):
+        out = {}
+        t = threading.Thread(target=lambda: out.update(r=app.test_cli_runner().invoke(args=args)))
+        t.start()
+        t.join()
+        return out["r"]
+
+    base = ["temas-catalogo-reencaixar", "--empresa", str(eid), "--baldes", "Pa1:detrator"]
+    r = _rodar(base)
+    assert r.exit_code == 0, r.output
+    assert "1 comentários a reabrir" in r.output and "SIMULAÇÃO" in r.output
+    db_session.expire_all()
+    assert db_session.get(Verbatim, q).catalogo_destino == "Pa1-Q2" and forcados == []
+
+    r = _rodar(base + ["--executar"])
+    assert r.exit_code == 0, r.output
+    assert "encaixados 1" in r.output
+    db_session.expire_all()
+    assert db_session.get(Verbatim, q).catalogo_destino == "Pa1-Q7"
+    assert forcados == [(eid, True)]
+    assert (
+        db_session.query(CustoExecucao).filter_by(empresa_id=eid, origem="troca_catalogo").count()
+        == 1
+    )
 
 
 # ── a chave por empresa: pipeline e pós-coleta ───────────────────────────────────────────

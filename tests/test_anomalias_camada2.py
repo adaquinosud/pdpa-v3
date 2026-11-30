@@ -223,3 +223,37 @@ def test_diff_na_virada_para_o_catalogo_nao_dispara(client_loyall, db_session):
     assert _detectar_diff(e["id"], "2026-02", "2026-01", db_session) == []  # troca de régua
     chaves = [x["chave"] for x in _detectar_diff(e["id"], "2026-03", "2026-02", db_session)]
     assert chaves == [f"tema sumiu: {outra}"]  # catálogo × catálogo volta a comparar
+
+
+def test_diff_na_troca_de_linhas_do_catalogo_nao_dispara(client_loyall, db_session):
+    """30/11: Pa1-Q2 aposentada, Pa1-Q7 no lugar. A linha que saiu não "sumiu" (não é resolução
+    provável) e a que entrou não "nasceu". Sem anomalia nesse par; o par seguinte compara."""
+    from src.temas.catalogo import APOSENTADOS, TEXTO
+    from src.temas.slug import slugify
+
+    e, a, loc, f = _ctx(client_loyall, "troca")
+
+    def _snap(per, label, vol):
+        db_session.add(
+            TemaSnapshot(
+                empresa_id=e["id"],
+                periodo=per,
+                tema_slug=slugify(label),
+                tema_label=label,
+                agrupamento_id=None,
+                volume=vol,
+                detrator=vol,
+            )
+        )
+
+    fica = TEXTO["Pa1-Q1"]
+    _snap("2026-11", APOSENTADOS["Pa1-Q2"], 29)
+    _snap("2026-11", fica, 9)
+    _snap("2026-12", TEXTO["Pa1-Q7"], 40)
+    _snap("2026-12", fica, 9)
+    _snap("2027-01", TEXTO["Pa1-Q7"], 40)  # "fica" some no mês seguinte, com volume material
+    db_session.commit()
+
+    assert _detectar_diff(e["id"], "2026-12", "2026-11", db_session) == []
+    chaves = [x["chave"] for x in _detectar_diff(e["id"], "2027-01", "2026-12", db_session)]
+    assert chaves == [f"tema sumiu: {fica}"]

@@ -49,9 +49,9 @@ def _cenario(client_loyall, db_session, sfx):
     velho = Tema(empresa_id=eid, nome="demora no atendimento", slug="demora", ativo=False)
     linha = Tema(
         empresa_id=eid,
-        nome="Tinha gente disponível e nenhuma delas veio até você.",
-        slug="pa1-q2",
-        codigo="Pa1-Q2",
+        nome="Você esperou para ser atendido mesmo estando lá.",
+        slug="pa1-q7",
+        codigo="Pa1-Q7",
         subpilar="Pa1",
         lado="quebra",
     )

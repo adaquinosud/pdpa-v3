@@ -120,7 +120,7 @@ def test_virada_completa(client_loyall, db_session, monkeypatch):
     )
     _cliente_encaixe(
         monkeypatch,
-        {"fiquei uma hora esperando na loja": "Pa1-Q2", "não atendem o telefone": "D1-Q1"},
+        {"fiquei uma hora esperando na loja": "Pa1-Q7", "não atendem o telefone": "D1-Q1"},
     )
 
     res = V.executar(eid, limite_usd=1.0, rodar_pos_coleta=False)
@@ -133,7 +133,7 @@ def test_virada_completa(client_loyall, db_session, monkeypatch):
     }
     assert db_session.get(Tema, velho.id).ativo is False  # inativado, não apagado
     assert db_session.get(Tema, manual.id).ativo is True  # criado à mão: fica
-    assert db_session.get(Verbatim, a).catalogo_destino == "Pa1-Q2"
+    assert db_session.get(Verbatim, a).catalogo_destino == "Pa1-Q7"
     assert db_session.get(Verbatim, b).catalogo_destino == "D1-Q1"
     assert res["encaixe"]["encaixados"] == 2
     (linha,) = (

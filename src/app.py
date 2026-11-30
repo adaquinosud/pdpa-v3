@@ -2092,6 +2092,83 @@ def _register_cli_commands(app: Flask) -> None:
                 f"US$ {pc.custo_estimado_usd}"
             )
 
+    @app.cli.command("temas-catalogo-reencaixar")
+    @click.option("--empresa", "empresa_arg", required=True, help="ID ou nome da empresa.")
+    @click.option(
+        "--baldes",
+        required=True,
+        help="Posição:tipo separados por vírgula, ex.: Pa1:detrator,Pa2:detrator.",
+    )
+    @click.option(
+        "--executar",
+        is_flag=True,
+        default=False,
+        help="Reabre, encaixa (PAGO) e roda a pós-coleta. Sem a flag: só conta, grátis.",
+    )
+    def temas_catalogo_reencaixar(empresa_arg, baldes, executar):
+        """Depois de mudar linhas do catálogo (30/11/2026): devolve à fila do encaixe os
+        comentários das posições afetadas, inativa os temas dos códigos aposentados, encaixa
+        nas linhas atuais e roda a pós-coleta forçada (cache de temas, leituras, anomalias,
+        relatórios). O gasto do encaixe vai ao odômetro como ``troca_catalogo``."""
+        from sqlalchemy import and_, func, or_
+
+        from src.custos.odometro import PRECO_HAIKU, Odometro
+        from src.models.empresa import Empresa
+        from src.models.verbatim import Verbatim
+        from src.temas.encaixe import encaixar_empresa, reabrir_baldes
+        from src.temas.pos_coleta import executar_pos_coleta
+        from src.utils.db import db_session as _db_session
+
+        pares = [tuple(x.strip().split(":")) for x in baldes.split(",") if x.strip()]
+        with _db_session() as s:
+            try:
+                emp = s.get(Empresa, int(empresa_arg))
+            except ValueError:
+                emp = s.query(Empresa).filter_by(nome=empresa_arg).first()
+            if emp is None or not emp.temas_catalogo:
+                click.echo(f"empresa {empresa_arg!r} não encontrada ou sem catálogo", err=True)
+                raise SystemExit(1)
+            empresa_id, nome = emp.id, emp.nome
+            cond = or_(*[and_(Verbatim.subpilar == a, Verbatim.tipo == b) for a, b in pares])
+            n = (
+                s.query(func.count(Verbatim.id))
+                .filter(
+                    Verbatim.empresa_id == empresa_id,
+                    Verbatim.catalogo_destino.isnot(None),
+                    cond,
+                )
+                .scalar()
+            )
+        click.echo(
+            f"[troca] {nome!r} (id={empresa_id}) · baldes {pares} · {n} comentários a reabrir"
+        )
+        if not executar:
+            click.echo("[troca] SIMULAÇÃO: nada foi chamado nem gravado")
+            return
+        r = reabrir_baldes(empresa_id, pares)
+        click.echo(
+            f"[troca] reabertos {r['reabertos']} · temas aposentados inativados "
+            f"{r['temas_inativados']}"
+        )
+        od = Odometro()
+        try:
+            enc = encaixar_empresa(empresa_id)
+            od.medido("encaixe_catalogo", enc["in"], enc["out"], PRECO_HAIKU)
+        finally:
+            od.gravar(empresa_id, "troca_catalogo")
+        click.echo(
+            f"[troca] encaixados {enc['encaixados']} (genéricos {enc['genericos']}, sem assunto "
+            f"{enc['sem_assunto']}, não cabe {enc['nao_cabe']}, inválidos {enc['invalidos']}, "
+            f"lotes falhos {enc['lotes_falhos']}) · gasto medido US$ {od.usd_medido:.4f} = "
+            + f"R$ {od.usd_medido * 5.80:.2f}".replace(".", ",")
+        )
+        pc = executar_pos_coleta(empresa_id, force=True)
+        click.echo(
+            f"[troca] pós-coleta: leituras {pc.diagnostico_gerados} · sugestões "
+            f"{pc.sugestoes_geradas} · anomalias {pc.anomalias} · custo estimado+medido "
+            f"US$ {pc.custo_estimado_usd}"
+        )
+
     @app.cli.command("diagnostico-gerar")
     @click.option("--empresa", "empresa_arg", required=True, help="ID ou nome da empresa.")
     @click.option(
