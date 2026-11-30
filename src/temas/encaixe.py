@@ -132,6 +132,47 @@ def _tema_da_linha(s, empresa_id: int, codigo: str, cache: Dict[str, int]) -> in
     return t.id
 
 
+def reabrir_baldes(empresa_id: int, baldes: List[Tuple[str, str]]) -> Dict[str, Any]:
+    """Devolve à fila do encaixe os comentários de texto das posições e tipos em ``baldes``
+    (ex.: ``[("Pa1", "detrator")]``) e inativa, sem apagar, os temas dos códigos aposentados.
+    Para quando o catálogo muda (30/11/2026): uma linha nova disputa com todas as da posição, com
+    a genérica e com "não cabe", então o balde inteiro volta, não só quem estava na linha que
+    saiu. Solta os vínculos de catálogo desses comentários (quem falhar no encaixe aparece como
+    pendente, não preso a uma linha que não existe mais). Não chama o modelo."""
+    from sqlalchemy import and_, or_
+
+    from src.models.temas import Tema
+    from src.models.verbatim import Verbatim
+    from src.temas.catalogo import APOSENTADOS
+    from src.utils.db import db_session
+
+    with db_session() as s:
+        cond = or_(*[and_(Verbatim.subpilar == sub, Verbatim.tipo == tipo) for sub, tipo in baldes])
+        ids = [
+            i
+            for (i,) in s.query(Verbatim.id).filter(
+                Verbatim.empresa_id == empresa_id,
+                Verbatim.catalogo_destino.isnot(None),
+                cond,
+            )
+        ]
+        _soltar_vinculos(s, ids)
+        if ids:
+            s.query(Verbatim).filter(Verbatim.id.in_(ids)).update(
+                {Verbatim.catalogo_destino: None}, synchronize_session=False
+            )
+        inativados = (
+            s.query(Tema)
+            .filter(
+                Tema.empresa_id == empresa_id,
+                Tema.codigo.in_(list(APOSENTADOS)),
+                Tema.ativo.is_(True),
+            )
+            .update({Tema.ativo: False}, synchronize_session=False)
+        )
+    return {"reabertos": len(ids), "temas_inativados": inativados}
+
+
 def encaixar_empresa(
     empresa_id: int,
     *,

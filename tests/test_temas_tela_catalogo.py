@@ -14,11 +14,11 @@ from src.models.verbatim import Verbatim
 from src.temas.catalogo import TEXTO
 from src.temas.tela_catalogo import generica_do_impresso, montar_tela
 
-# Pa1, crítica: 2 na linha Pa1-Q2, 1 na genérica, 1 sem assunto, 1 não cabe, 1 ainda sem encaixe.
+# Pa1, crítica: 2 na linha Pa1-Q7, 1 na genérica, 1 sem assunto, 1 não cabe, 1 ainda sem encaixe.
 # Pa1, elogio: 1 na linha Pa1-C2, 1 na genérica.
 DESTINOS = [
-    ("detrator", "Pa1-Q2"),
-    ("detrator", "Pa1-Q2"),
+    ("detrator", "Pa1-Q7"),
+    ("detrator", "Pa1-Q7"),
     ("detrator", "Pa1-Q6"),
     ("detrator", "sem_assunto"),
     ("detrator", "nao_cabe"),
@@ -57,9 +57,9 @@ def _empresa(client_loyall, db_session, sfx, catalogo=True):
     db_session.add(
         Tema(
             empresa_id=eid,
-            nome=TEXTO["Pa1-Q2"],
-            slug="pa1-q2",
-            codigo="Pa1-Q2",
+            nome=TEXTO["Pa1-Q7"],
+            slug="pa1-q7",
+            codigo="Pa1-Q7",
             subpilar="Pa1",
             lado="quebra",
         )
@@ -78,11 +78,11 @@ def test_montar_tela_conta_as_linhas_os_zeros_e_o_rodape(client_loyall, db_sessi
     eid = _empresa(client_loyall, db_session, "num")
     tela = montar_tela(db_session, eid)
 
-    assert tela["linhas_total"] == 84 - 2  # as duas genéricas vão para o rodapé
+    assert tela["linhas_total"] == 85 - 2  # as duas genéricas vão para o rodapé
     assert tela["linhas_com_comentario"] == 2
     crit = _lado(tela, "Pa1", "detrator")
     assert crit["rodape"]["base"] == 6
-    assert crit["linhas"][0]["codigo"] == "Pa1-Q2"
+    assert crit["linhas"][0]["codigo"] == "Pa1-Q7"
     assert (crit["linhas"][0]["n"], crit["linhas"][0]["pct"]) == (2, 33)
     assert crit["linhas"][0]["tema_id"] is not None
     assert all(x["n"] == 0 for x in crit["linhas"][1:])  # zeradas aparecem, no fim
@@ -100,7 +100,7 @@ def test_aba_temas_com_catalogo_mostra_tudo(client_loyall, db_session):
     html = client_loyall.get(f"/empresas/{eid}/explorar/tab/temas").get_data(as_text=True)
 
     assert "Assuntos por posição" in html and "Top temas por subpilar" not in html
-    assert TEXTO["Pa1-Q2"] in html and TEXTO["Pa1-Q1"] in html  # com comentário e zerada
+    assert TEXTO["Pa1-Q7"] in html and TEXTO["Pa1-Q1"] in html  # com comentário e zerada
     assert f"Linha geral («{TEXTO['Pa1-Q6']}»): <strong>1</strong> (17%)" in html
     assert "aguardando encaixe: <strong>1</strong>" in html
     assert "ações N5" not in html and "Temas transversais" not in html

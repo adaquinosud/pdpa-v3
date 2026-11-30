@@ -86,7 +86,7 @@ LINHAS: List[Tuple[str, str, str, str]] = [
     ),
     ("D3-C3", "D3", "cumprida", "Avisaram em tempo de você decidir."),
     ("Pa1-Q1", "Pa1", "quebra", "Você foi medido pela sua aparência antes de ser atendido."),
-    ("Pa1-Q2", "Pa1", "quebra", "Tinha gente disponível e nenhuma delas veio até você."),
+    ("Pa1-Q7", "Pa1", "quebra", "Você esperou para ser atendido mesmo estando lá."),
     ("Pa1-Q3", "Pa1", "quebra", "Você teve a sensação de pedir um favor por algo que ia pagar."),
     (
         "Pa1-Q4",
@@ -113,6 +113,13 @@ LINHAS: List[Tuple[str, str, str, str]] = [
         "Quando você precisou de uma folga, virou exceção difícil. Quando eles precisaram, virou compreensão.",  # noqa: E501
     ),
     ("Pa2-Q4", "Pa2", "quebra", "O que eles economizaram com você nunca chegou até você."),
+    ("Pa2-Q5", "Pa2", "quebra", "O dinheiro que eles tinham que te devolver demorou a chegar."),
+    (
+        "Pa2-Q6",
+        "Pa2",
+        "quebra",
+        "Você entregou uma coisa sua e ela voltou pior do que estava.",
+    ),
     (
         "Pa2-C1",
         "Pa2",
@@ -156,13 +163,15 @@ LINHAS: List[Tuple[str, str, str, str]] = [
     ("A3-Q4", "A3", "quebra", "Eles te ofereceram o que era melhor para eles."),
     ("A3-C1", "A3", "cumprida", "Te disseram que o que você pediu não ia resolver."),
     ("A3-C2", "A3", "cumprida", "Te indicaram um caminho mais barato do que o que você ia levar."),
-    (
-        "A3-C3",
-        "A3",
-        "cumprida",
-        "Te disseram para não fazer algo que você estava decidido a fazer.",
-    ),
 ]
+
+# Códigos que saíram do catálogo. Não voltam e não são reaproveitados (o tema deles fica inativo,
+# com o nome antigo, para o histórico). 30/11/2026: Pa1-Q2 trocada pela Pa1-Q7 (espera estando
+# lá, linha mais larga: troca e não soma); A3-C3 repetia a A3-C1.
+APOSENTADOS: Dict[str, str] = {
+    "Pa1-Q2": "Tinha gente disponível e nenhuma delas veio até você.",
+    "A3-C3": "Te disseram para não fazer algo que você estava decidido a fazer.",
+}
 
 GENERICAS = frozenset({"Você foi bem atendido.", "Você foi mal atendido."})
 LADO_DO_TIPO = {"promotor": "cumprida", "detrator": "quebra"}

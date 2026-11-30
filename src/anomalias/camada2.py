@@ -367,6 +367,16 @@ def _foto_do_catalogo(foto: Dict[str, Any]) -> bool:
     return any(slug in slugs for slug in foto)
 
 
+def _foto_com_linha_aposentada(foto: Dict[str, Any]) -> bool:
+    """A foto tem uma linha que saiu do catálogo (``catalogo.APOSENTADOS``)? Então o catálogo
+    mudou entre ela e a foto seguinte: a linha que saiu não "sumiu" (não é resolução) e a que
+    entrou no lugar não "nasceu" (30/11/2026)."""
+    from src.temas.catalogo import APOSENTADOS
+    from src.temas.slug import slugify
+
+    return any(slugify(t) in foto for t in APOSENTADOS.values())
+
+
 def _detectar_diff(empresa_id: int, atual: str, anterior: str, s) -> List[Dict[str, Any]]:
     """Emergência/sumiço de tema (slug + anti-relabel cosine) entre 2 snapshots. Emergência só
     com o piso do trend em menções NO MÊS: nome novo sem menção no mês é rótulo, não nascimento."""
@@ -392,6 +402,10 @@ def _detectar_diff(empresa_id: int, atual: str, anterior: str, s) -> List[Dict[s
         # Troca de régua (virada para o catálogo de rupturas): as linhas não "nasceram" e os
         # temas agrupados não "sumiram" — mudou o nome de tudo de uma vez. Sem comparação
         # neste par de períodos; o próximo já compara linha com linha.
+        return []
+    if _foto_com_linha_aposentada(prev) and not _foto_com_linha_aposentada(cur):
+        # Troca de linhas do catálogo (mesma régua, linhas diferentes): sem comparação neste par;
+        # o próximo já compara as linhas atuais entre si.
         return []
     prev_centroides = [r.centroide for r in prev.values() if r.centroide]
 

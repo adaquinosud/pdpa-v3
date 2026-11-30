@@ -18,6 +18,14 @@ Rascunho escrito em 26/11/2026, a pedido do Alexandre. É o capítulo 18 que o r
 - texto novo (5): D1 «Você conseguiu o que precisava pelo caminho mais fácil para você.»; D2 «Você foi mandado de um lugar para outro com o seu problema e ninguém assumiu.»; Pa2 «Quando você precisou de uma folga, virou exceção difícil. Quando eles precisaram, virou compreensão.»; Pa2 «O que eles economizaram com você nunca chegou até você.»; Pa2 «O que eles economizaram com você chegou até você.»;
 - movida (1): «Entregaram antes do prazo que tinham dado.» sai de P2 e vai para D2 (prazo é Eficácia, decisão de 28/11).
 
+**Estado em 30/11/2026.** 85 linhas (51 de quebra, 34 de cumprimento), aprovadas pelo Alexandre depois de rever as 84 com a Carbel virada. Mudanças:
+
+- Pa2 ganha duas linhas de quebra (códigos Pa2-Q5 e Pa2-Q6): «O dinheiro que eles tinham que te devolver demorou a chegar.» e «Você entregou uma coisa sua e ela voltou pior do que estava.». Motivo: na Carbel, as críticas de Pa2 em "não cabe" eram 45 de 78 no período todo, e 19 de 23 na janela da tela;
+- Pa1 troca a linha da espera: sai «Tinha gente disponível e nenhuma delas veio até você.» (código Pa1-Q2, aposentado), entra «Você esperou para ser atendido mesmo estando lá.» (código novo, Pa1-Q7). É troca e não soma: a linha larga ao lado da antiga criaria zero falso na antiga;
+- A3 perde «Te disseram para não fazer algo que você estava decidido a fazer.» (código A3-C3, aposentado), que repetia a primeira linha de cumprimento.
+
+Códigos aposentados não voltam. O tema deles fica inativo com o nome antigo; os comentários das posições afetadas são encaixados de novo.
+
 **O classificador segue as mesmas fronteiras.** Desde 28/11 o prompt do classificador (v3.4, `src/classifier/prompts/classifier_v3_prompt.md`) tem quatro regras alinhadas a este catálogo: o nome de funcionário decide o tipo e não o subpilar; estar no lugar é Pa1 e chegar de fora é D1 (espera sem canal citado é presencial); não conseguir falar é D1 e não receber notícia é D2; prazo e horário descumpridos são D2. Quem decide posição e tipo é o classificador; o encaixe não contesta (decisão do Alexandre, 28/11).
 
 **Código fixo por linha.** Na construção, cada linha tem um código que nunca muda e nunca é reaproveitado. Linha apagada deixa buraco na numeração; linha nova pega código novo. Reaproveitar código faria uma linha nova herdar o histórico de outra.
@@ -38,7 +46,7 @@ Rascunho escrito em 26/11/2026, a pedido do Alexandre. É o capítulo 18 que o r
 
 A resposta com o texto da linha no lugar do código é aceita como o código dela (na medição 9, as 80 respostas inválidas eram isso).
 
-**Em aberto (decisão do Alexandre):** onde a linha genérica de elogio fica na tela (item 7 do painel); se Pa1 ganha uma linha para espera simples na loja (hoje só há "Tinha gente disponível e nenhuma delas veio até você", e a espera simples cai na genérica).
+**Em aberto (decisão do Alexandre):** onde a linha genérica de elogio fica na tela (item 7 do painel). A espera simples na loja ganhou linha própria em 30/11 (abaixo).
 
 ## A forma
 
@@ -190,7 +198,7 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 **Como ela quebra**
 
 - Você foi medido pela sua aparência antes de ser atendido.
-- Tinha gente disponível e nenhuma delas veio até você.
+- Você esperou para ser atendido mesmo estando lá.
 - Você teve a sensação de pedir um favor por algo que ia pagar.
 - O interesse por você mudou quando ficou claro quanto você ia gastar.
 - Você foi mandado para outra pessoa em vez de ser atendido por quem estava na sua frente.
@@ -214,6 +222,8 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 - Toda flexibilidade vem de um lado só, e é sempre o seu.
 - Quando você precisou de uma folga, virou exceção difícil. Quando eles precisaram, virou compreensão.
 - O que eles economizaram com você nunca chegou até você.
+- O dinheiro que eles tinham que te devolver demorou a chegar.
+- Você entregou uma coisa sua e ela voltou pior do que estava.
 
 **Como ela é cumprida**
 
@@ -295,7 +305,6 @@ Este documento acrescenta a quinta: como ela é cumprida, também em segunda pes
 
 - Te disseram que o que você pediu não ia resolver.
 - Te indicaram um caminho mais barato do que o que você ia levar.
-- Te disseram para não fazer algo que você estava decidido a fazer.
 
 **Pergunta.** Eles já te disseram que o que você pediu não ia resolver?
 
