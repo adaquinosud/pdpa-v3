@@ -48,6 +48,14 @@ CUSTO_USD_POR_CLASSIFICACAO = 0.0005  # Haiku, estimativa
 # WHERE prompt_versao = 'falha-classificacao'.
 MARCADOR_FALHA_CLASSIFICACAO = "falha-classificacao"
 
+# Tipos de erro de um item ``errored`` da Batch API que podem sumir sozinhos: o resgate em lote
+# que falha com um deles NÃO marca falha (fica NULL, volta à fila). Espelha
+# ``classifier_v3._erro_passageiro`` do caminho em série. ``None`` (tipo ilegível) também é
+# passageiro: na dúvida não condena.
+_ERROS_LOTE_PASSAGEIROS = frozenset(
+    {"overloaded_error", "api_error", "rate_limit_error", "timeout_error", None}
+)
+
 
 @dataclass
 class ResumoPosColeta:
@@ -820,21 +828,23 @@ def _consumir_passe2_sonnet(client, batch_id, empresa_id, stats, chunk, retidos,
                 stats["classificados"] += 1
             else:
                 # errored/expired/canceled: nunca em silêncio (log ERROR com tag fixa). Se era
-                # escalada (temos Haiku retido), fica Haiku. Se era resgate (reroll) e o item
-                # deu ``errored`` (ex.: 404 de modelo aposentado), é a mesma regra do caminho
-                # em série: falha marcada. expired/canceled de resgate seguem NULL p/ retry.
+                # escalada (temos Haiku retido), fica Haiku. Se era resgate (reroll), a mesma
+                # regra do caminho em série: ``errored`` PERMANENTE (ex.: 404 de modelo
+                # aposentado) marca falha; ``errored`` PASSAGEIRO (sobrecarga, 5xx, 429) e
+                # expired/canceled seguem NULL p/ retry — sobrecarga não condena de vez.
                 ret = retidos.get(vid)
                 haiku = ret.get("haiku") if ret else None
                 erro = getattr(entry.result, "error", None)
+                tipo_erro = getattr(getattr(erro, "error", None), "type", None)
                 logger.error(
                     f"[pos-coleta] ESCALADA SONNET FALHOU (lote {batch_id}) verbatim={vid} "
                     f"motivo={'reroll' if eh_reroll else 'escalation'} modelo={modelo} "
-                    f"resultado={rtype}: {str(erro)[:200]}"
+                    f"resultado={rtype} tipo={tipo_erro}: {str(erro)[:200]}"
                 )
                 if haiku is not None:
                     _aplicar_resultado(v, haiku)
                     stats["classificados"] += 1
-                elif eh_reroll and rtype == "errored":
+                elif eh_reroll and rtype == "errored" and tipo_erro not in _ERROS_LOTE_PASSAGEIROS:
                     _marcar_terminal(v)
                     stats["falhas"] += 1
                 else:

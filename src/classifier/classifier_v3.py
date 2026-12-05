@@ -771,6 +771,20 @@ def montar_params_classificacao(
 # ── Fallback de parse: Haiku esgotou → Sonnet 1× ─────────────────────────
 
 
+def _erro_passageiro(exc: BaseException) -> bool:
+    """Erro de transporte que pode sumir sozinho (vale tentar de novo noutra rodada).
+
+    Passageiro: ``RuntimeError`` de ``_call_claude_with_retry`` (429/5xx/529 com as 5 tentativas
+    esgotadas — é o único RuntimeError que ele levanta), queda de rede/timeout
+    (``APIConnectionError``, que inclui ``APITimeoutError``), e ``APIStatusError`` 429 ou ≥500.
+    Permanente: os demais ``APIStatusError`` (404 de modelo aposentado, 400, 401, 403...).
+    Desconhecido: passageiro — na dúvida não condena (fica NULL e volta à fila, com log ERROR).
+    """
+    if isinstance(exc, anthropic.APIStatusError):
+        return exc.status_code == 429 or exc.status_code >= 500
+    return True
+
+
 def _fallback_parse_sonnet(
     *,
     system_blocks: list[dict],
@@ -809,7 +823,10 @@ def _fallback_parse_sonnet(
     Raises:
         ValueError: Se a escalada está desligada, o orçamento estourou, o
             próprio Sonnet devolveu classificação inválida, ou a chamada ao
-            Sonnet falhou no transporte (``parse_fallback_sonnet_transporte``).
+            Sonnet falhou no transporte de forma PERMANENTE (4xx, ex. 404 de
+            modelo aposentado: ``parse_fallback_sonnet_transporte``).
+        Exception: erro de transporte PASSAGEIRO (``_erro_passageiro``) propaga
+            como veio — quem chama mantém o comentário na fila.
     """
     config = get_config()
     escalada_ligada = bool(getattr(config, "CLASSIFIER_ESCALATION_ENABLED", True))
@@ -844,10 +861,12 @@ def _fallback_parse_sonnet(
         )
 
     # Escala pro Sonnet 1×. ValueError = Sonnet também inválido (parse/validação).
-    # Erro de TRANSPORTE no resgate (404 de modelo aposentado, 4xx, 429/5xx esgotado) também
-    # vira ValueError: o comentário já falhou 3× no Haiku, e sem resgate o destino é o mesmo
-    # da escalada desligada — falha marcada (terminal), com log ERROR. Antes propagava, e a
-    # pós-coleta deixava o comentário NULL sem marca, retentando a cada rodada.
+    # Erro de TRANSPORTE no resgate, dois destinos (log ERROR nos dois):
+    # - PERMANENTE (404 de modelo aposentado e demais 4xx): vira ValueError → falha marcada.
+    #   A marca é final (nenhum caminho automático relê ``falha-classificacao``).
+    # - PASSAGEIRO (429/5xx/sobrecarga com retry esgotado, rede, timeout): propaga como antes
+    #   → a pós-coleta mantém NULL e tenta de novo na próxima rodada. Uma sobrecarga não
+    #   pode condenar de vez um comentário bom. Ver ``_erro_passageiro``.
     try:
         resultado_sonnet, custo_sonnet, lat_sonnet = _classificar_com_modelo(
             system_blocks, user_msg, sonnet_model
@@ -868,10 +887,15 @@ def _fallback_parse_sonnet(
             f"classificação inválida. {base} | Erro Sonnet: {exc}"
         ) from exc
     except Exception as exc:  # noqa: BLE001 — transporte; ver comentário acima
+        passageiro = _erro_passageiro(exc)
         logger.error(
-            f"[classifier] RESGATE SONNET FALHOU (transporte) modelo={sonnet_model} "
-            f"texto_hash={texto_hash}: {type(exc).__name__}: {str(exc)[:200]}"
+            f"[classifier] RESGATE SONNET FALHOU "
+            f"({'passageiro, volta para a fila' if passageiro else 'permanente, marca falha'}) "
+            f"modelo={sonnet_model} texto_hash={texto_hash}: "
+            f"{type(exc).__name__}: {str(exc)[:200]}"
         )
+        if passageiro:
+            raise
         raise ValueError(
             f"parse_fallback_sonnet_transporte: resgate {sonnet_model} falhou "
             f"({type(exc).__name__}: {str(exc)[:200]}). {base}"
