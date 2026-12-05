@@ -28,7 +28,7 @@ from src.classifier.classifier_v3 import (
     classificar,
 )
 
-SONNET_MODEL = "claude-sonnet-4-5-20250929"
+SONNET_MODEL = "claude-sonnet-4-6"
 
 
 def _config(*, escalada=True, budget=50.0, threshold=0.6):

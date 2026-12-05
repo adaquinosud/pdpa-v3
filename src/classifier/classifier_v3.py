@@ -105,12 +105,6 @@ PRICING_USD_PER_MTOK = {
         "cache_creation": 1.25,
         "cache_read": 0.10,
     },
-    "claude-sonnet-4-5-20250929": {
-        "input": 3.00,
-        "output": 15.00,
-        "cache_creation": 3.75,
-        "cache_read": 0.30,
-    },
     "claude-sonnet-4-6": {
         "input": 3.00,
         "output": 15.00,
@@ -159,10 +153,23 @@ class ResultadoClassificacao:
     # validação contra a jornada da empresa fica na camada de escrita (pós-coleta).
     etapa: Optional[str] = None
     etapa_confianca: Optional[float] = None
+    # Escalada por confiança que FALHOU (nome da exceção): a resposta é a do Haiku, abaixo do
+    # limiar. ``None`` = não houve falha. Não vai ao banco (sem coluna); o registro é o log ERROR.
+    escalada_falhou: Optional[str] = None
     # Custo em USD da classificação (Haiku + escalada Sonnet), com o preço do cache, como já
     # calculado para ``classifier_metrics``. Quem paga em série (ex.: a virada do catálogo)
     # soma isto para a trava de gasto. Não inclui rerolls de parse que falharam.
     custo_usd: float = 0.0
+
+
+def modelo_sonnet() -> str:
+    """Nome do modelo da segunda opinião (resgate de parse e escalada por confiança).
+
+    Única leitura de ``CLASSIFIER_SONNET_MODEL``: sem default aqui nem nos chamadores, para que
+    um nome aposentado não sobreviva escondido num ``getattr(..., default)`` (foi o que manteve o
+    Sonnet 4.5 vivo depois da aposentadoria em 30/11/2026). O default mora só em ``src/config.py``.
+    """
+    return get_config().CLASSIFIER_SONNET_MODEL
 
 
 # ── Singletons em memória ────────────────────────────────────────────────
@@ -800,13 +807,14 @@ def _fallback_parse_sonnet(
         ``motivo_escalada="parse_fallback"``).
 
     Raises:
-        ValueError: Se a escalada está desligada, o orçamento estourou, ou o
-            próprio Sonnet devolveu classificação inválida.
+        ValueError: Se a escalada está desligada, o orçamento estourou, o
+            próprio Sonnet devolveu classificação inválida, ou a chamada ao
+            Sonnet falhou no transporte (``parse_fallback_sonnet_transporte``).
     """
     config = get_config()
     escalada_ligada = bool(getattr(config, "CLASSIFIER_ESCALATION_ENABLED", True))
     budget = float(getattr(config, "CLASSIFIER_MONTHLY_BUDGET_USD", 50.0))
-    sonnet_model = getattr(config, "CLASSIFIER_SONNET_MODEL", "claude-sonnet-4-5-20250929")
+    sonnet_model = modelo_sonnet()
 
     base = (
         f"Haiku não produziu classificação válida em {HAIKU_PARSE_RETRIES} "
@@ -835,8 +843,11 @@ def _fallback_parse_sonnet(
             f"esgotado ({gasto_mes:.2f} >= {budget:.2f}), não escalado."
         )
 
-    # Escala pro Sonnet 1×. ValueError = Sonnet também inválido (parse/validação);
-    # erros de transporte (429/5xx esgotado, 4xx) propagam como antes.
+    # Escala pro Sonnet 1×. ValueError = Sonnet também inválido (parse/validação).
+    # Erro de TRANSPORTE no resgate (404 de modelo aposentado, 4xx, 429/5xx esgotado) também
+    # vira ValueError: o comentário já falhou 3× no Haiku, e sem resgate o destino é o mesmo
+    # da escalada desligada — falha marcada (terminal), com log ERROR. Antes propagava, e a
+    # pós-coleta deixava o comentário NULL sem marca, retentando a cada rodada.
     try:
         resultado_sonnet, custo_sonnet, lat_sonnet = _classificar_com_modelo(
             system_blocks, user_msg, sonnet_model
@@ -855,6 +866,15 @@ def _fallback_parse_sonnet(
         raise ValueError(
             f"parse_fallback_sonnet_invalido: fallback Sonnet também produziu "
             f"classificação inválida. {base} | Erro Sonnet: {exc}"
+        ) from exc
+    except Exception as exc:  # noqa: BLE001 — transporte; ver comentário acima
+        logger.error(
+            f"[classifier] RESGATE SONNET FALHOU (transporte) modelo={sonnet_model} "
+            f"texto_hash={texto_hash}: {type(exc).__name__}: {str(exc)[:200]}"
+        )
+        raise ValueError(
+            f"parse_fallback_sonnet_transporte: resgate {sonnet_model} falhou "
+            f"({type(exc).__name__}: {str(exc)[:200]}). {base}"
         ) from exc
 
     resultado_sonnet.escalado = True
@@ -992,7 +1012,7 @@ def classificar(
     threshold = float(getattr(config, "CLASSIFIER_ESCALATION_THRESHOLD", 0.6))
     budget = float(getattr(config, "CLASSIFIER_MONTHLY_BUDGET_USD", 50.0))
     escalada_ligada = bool(getattr(config, "CLASSIFIER_ESCALATION_ENABLED", True))
-    sonnet_model = getattr(config, "CLASSIFIER_SONNET_MODEL", "claude-sonnet-4-5-20250929")
+    sonnet_model = modelo_sonnet()
 
     motivo_escalada: Optional[str] = None
     custo_sonnet = 0.0
@@ -1022,10 +1042,17 @@ def classificar(
                     f"Sonnet conf={resultado_sonnet.confianca:.2f} "
                     f"(sub {resultado.subpilar}→{resultado_sonnet.subpilar})"
                 )
-            except Exception as exc:
-                # Falha na escalada NÃO derruba a classificação — fica com Haiku.
+            except Exception as exc:  # noqa: BLE001
+                # Falha na escalada NÃO derruba a classificação — fica com Haiku, abaixo do
+                # limiar. Mas não é silêncio: log ERROR com tag fixa (contável no log do
+                # Render) e o resultado carrega ``escalada_falhou`` para quem o consome.
                 motivo_escalada = f"escalada_falhou:{type(exc).__name__}"
-                logger.warning(f"[classifier] escalada Sonnet falhou ({exc!r}); ficando com Haiku.")
+                resultado.escalada_falhou = type(exc).__name__
+                logger.error(
+                    f"[classifier] ESCALADA SONNET FALHOU modelo={sonnet_model} "
+                    f"texto_hash={texto_hash} conf_haiku={resultado.confianca:.2f}: "
+                    f"{type(exc).__name__}: {str(exc)[:200]}; ficando com Haiku."
+                )
 
     # 3) Persistir métricas (best-effort)
     _registrar_metrica(

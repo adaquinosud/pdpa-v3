@@ -34,7 +34,11 @@ class Config:
     )
     CLASSIFIER_ESCALATION_THRESHOLD = float(os.getenv("CLASSIFIER_ESCALATION_THRESHOLD", "0.6"))
     CLASSIFIER_MONTHLY_BUDGET_USD = float(os.getenv("CLASSIFIER_MONTHLY_BUDGET_USD", "50.0"))
-    CLASSIFIER_SONNET_MODEL = os.getenv("CLASSIFIER_SONNET_MODEL", "claude-sonnet-4-5-20250929")
+    # Segunda opinião do classificador (resgate de parse + escalada por confiança). ÚNICA fonte do
+    # nome: os chamadores leem ``classifier_v3.modelo_sonnet()``, sem default próprio. O Sonnet
+    # 4.5 foi aposentado pela Anthropic em 30/11/2026 e devolvia 404.
+    # Guarda: tests/test_modelos_aposentados.py.
+    CLASSIFIER_SONNET_MODEL = os.getenv("CLASSIFIER_SONNET_MODEL", "claude-sonnet-4-6")
 
     # Avaliador de documentos (docs/AVALIADOR_ESPECIFICACAO.md). Modelo SEM preço em
     # PRICING_USD_PER_MTOK é recusado antes de rodar (custo zero por falta de preço é

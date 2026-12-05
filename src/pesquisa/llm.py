@@ -51,8 +51,7 @@ def gerar_via_llm(system: str, user: str, temperature=None) -> Dict[str, Any]:
     ``temperature`` (opcional): None = default do SDK; o ORIGEM passa um valor
     baixo p/ estabilizar a classificação de nível entre rodadas.
     """
-    from src.classifier.classifier_v3 import HAIKU_MODEL, _call_claude_with_retry
-    from src.config import get_config
+    from src.classifier.classifier_v3 import HAIKU_MODEL, _call_claude_with_retry, modelo_sonnet
 
     system_blocks = [{"type": "text", "text": system}]
     resp = _call_claude_with_retry(
@@ -61,7 +60,7 @@ def gerar_via_llm(system: str, user: str, temperature=None) -> Dict[str, Any]:
     try:
         return _parse_json(_texto_da_resposta(resp))
     except (ValueError, TypeError):
-        sonnet = getattr(get_config(), "CLASSIFIER_SONNET_MODEL", "claude-sonnet-4-5-20250929")
+        sonnet = modelo_sonnet()
         resp = _call_claude_with_retry(
             system_blocks, user, sonnet, _MAX_TOKENS_GERACAO, temperature=temperature
         )

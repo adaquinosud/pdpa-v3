@@ -194,7 +194,7 @@ def test_reroll_killswitch_off_nao_emite_parse_fallback(client_loyall, db_sessio
         lambda: SimpleNamespace(
             CLASSIFIER_ESCALATION_ENABLED=False,
             CLASSIFIER_MONTHLY_BUDGET_USD=50.0,
-            CLASSIFIER_SONNET_MODEL="claude-sonnet-4-5-20250929",
+            CLASSIFIER_SONNET_MODEL="claude-sonnet-4-6",
         ),
     )
     e, loc, f = _ctx(client_loyall, "ks")

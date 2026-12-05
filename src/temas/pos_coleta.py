@@ -679,13 +679,13 @@ def _passe2_serial(empresa_id, passe2, stats, ctx, chunk) -> None:
 
 def _passe2_batch_sonnet(client, empresa_id, passe2, stats, knobs, ctx, chunk) -> None:
     """Fila grande → batch Sonnet (orçamento-gated). Sem orçamento → sem Sonnet."""
-    from src.classifier.classifier_v3 import _obter_gasto_mensal_sonnet
+    from src.classifier.classifier_v3 import _obter_gasto_mensal_sonnet, modelo_sonnet
     from src.config import get_config
 
     config = get_config()
     budget = float(getattr(config, "CLASSIFIER_MONTHLY_BUDGET_USD", 50.0))
     escalada_on = bool(getattr(config, "CLASSIFIER_ESCALATION_ENABLED", True))
-    sonnet = getattr(config, "CLASSIFIER_SONNET_MODEL", "claude-sonnet-4-5-20250929")
+    sonnet = modelo_sonnet()
 
     sem_orcamento = _obter_gasto_mensal_sonnet() >= budget
     if (not escalada_on) or sem_orcamento:
@@ -819,13 +819,24 @@ def _consumir_passe2_sonnet(client, batch_id, empresa_id, stats, chunk, retidos,
                 _aplicar_resultado(v, r)
                 stats["classificados"] += 1
             else:
-                # errored/expired/canceled: se era escalada (temos Haiku retido), fica Haiku;
-                # senão deixa NULL p/ retry.
+                # errored/expired/canceled: nunca em silêncio (log ERROR com tag fixa). Se era
+                # escalada (temos Haiku retido), fica Haiku. Se era resgate (reroll) e o item
+                # deu ``errored`` (ex.: 404 de modelo aposentado), é a mesma regra do caminho
+                # em série: falha marcada. expired/canceled de resgate seguem NULL p/ retry.
                 ret = retidos.get(vid)
                 haiku = ret.get("haiku") if ret else None
+                erro = getattr(entry.result, "error", None)
+                logger.error(
+                    f"[pos-coleta] ESCALADA SONNET FALHOU (lote {batch_id}) verbatim={vid} "
+                    f"motivo={'reroll' if eh_reroll else 'escalation'} modelo={modelo} "
+                    f"resultado={rtype}: {str(erro)[:200]}"
+                )
                 if haiku is not None:
                     _aplicar_resultado(v, haiku)
                     stats["classificados"] += 1
+                elif eh_reroll and rtype == "errored":
+                    _marcar_terminal(v)
+                    stats["falhas"] += 1
                 else:
                     continue
             n += 1
